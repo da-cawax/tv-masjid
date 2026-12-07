@@ -1663,8 +1663,8 @@
 
     <script type="module">
         import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const BUILTIN_FIREBASE_CONFIG = {
             apiKey: "AIzaSyBYX6C6i6aweSW0rdATfCzokOZL21QlxJA",
@@ -1680,12 +1680,15 @@
             auth: null,
             user: null,
             unsubscribeFn: null,
-            appId: "display-at-taqwa-main",
             isApplyingRemote: false,
             lastUpdatedAt: 0,
 
             isAdminAuthenticated() {
                 return Boolean(this.user && !this.user.isAnonymous && this.user.email);
+            },
+
+            getDisplayDocRef() {
+                return doc(this.db, "masjid_display", "main_display");
             },
 
             updateStatusUI(connected, labelText) {
@@ -1716,19 +1719,19 @@
                     this.db = null;
                     this.user = null;
 
-                    const firebaseConfig = BUILTIN_FIREBASE_CONFIG;
-                    this.appId = "display-at-taqwa-main";
-
                     const existingApps = getApps();
                     for (const oldApp of existingApps) {
                         try { await deleteApp(oldApp); } catch (_) {}
                     }
 
-                    const app = initializeApp(firebaseConfig);
+                    const app = initializeApp(BUILTIN_FIREBASE_CONFIG);
                     this.auth = getAuth(app);
                     this.db = getFirestore(app);
 
-                    // Reset sesi login sebelumnya agar tidak otomatis bypass saat klik 5x di layar TV publik
+                    // Langsung jalankan pembacaan awal & listener real-time tanpa menunggu auth
+                    this.updateStatusUI(true);
+                    this.fetchInitialAndSubscribe();
+
                     try {
                         if (this.auth.currentUser && !this.auth.currentUser.isAnonymous) {
                             await signOut(this.auth);
@@ -1737,25 +1740,17 @@
 
                     onAuthStateChanged(this.auth, (currentUser) => {
                         this.user = currentUser;
-                        if (currentUser) {
-                            this.updateStatusUI(true);
-                            if (!this.unsubscribeFn) this.subscribeRealtime();
-                        }
+                        this.updateStatusUI(true);
                     });
 
                     if (!this.auth.currentUser) {
                         try {
                             const cred = await signInAnonymously(this.auth);
                             this.user = cred.user;
-                        } catch (_) {
-                            // Jika Anonymous Auth dimatikan di Firebase, listener publik Firestore tetap berjalan
-                        }
+                        } catch (_) {}
                     } else {
                         this.user = this.auth.currentUser;
                     }
-
-                    this.updateStatusUI(true);
-                    this.subscribeRealtime();
                 } catch (err) {
                     console.warn("CloudSync fallback ke lokal:", err);
                     this.updateStatusUI(false, "Gagal Koneksi Firebase (Cek Jaringan / Firestore)");
@@ -1785,40 +1780,53 @@
                 } catch (_) {}
             },
 
-            subscribeRealtime() {
+            applySnapshotData(data, silent = false) {
+                if (!data || !data.configJson) return;
+                const remoteTs = Number(data.updatedAt) || 0;
+                if (remoteTs <= this.lastUpdatedAt) return;
+
+                this.lastUpdatedAt = remoteTs;
+                this.isApplyingRemote = true;
+                try {
+                    const parsedCfg = JSON.parse(data.configJson);
+                    if (window.MasjidAppInstance) {
+                        window.MasjidAppInstance.applyRemoteConfig(parsedCfg, silent);
+                    }
+                } catch (e) {
+                    console.error("Gagal menerapkan pembaruan real-time:", e);
+                } finally {
+                    this.isApplyingRemote = false;
+                }
+            },
+
+            async fetchInitialAndSubscribe() {
                 if (!this.db) return;
                 if (this.unsubscribeFn) {
                     try { this.unsubscribeFn(); } catch (_) {}
                 }
-                const docRef = doc(this.db, "artifacts", this.appId, "public", "data", "masjid_tv_state", "main_display");
-                this.unsubscribeFn = onSnapshot(docRef, (snap) => {
-                    if (!snap.exists()) return;
-                    const data = snap.data();
-                    if (!data || !data.configJson) return;
-                    const remoteTs = Number(data.updatedAt) || 0;
-                    if (remoteTs <= this.lastUpdatedAt) return;
+                const docRef = this.getDisplayDocRef();
 
-                    this.lastUpdatedAt = remoteTs;
-                    this.isApplyingRemote = true;
-                    try {
-                        const parsedCfg = JSON.parse(data.configJson);
-                        if (window.MasjidAppInstance) {
-                            window.MasjidAppInstance.applyRemoteConfig(parsedCfg);
-                        }
-                    } catch (e) {
-                        console.error("Gagal menerapkan pembaruan real-time:", e);
-                    } finally {
-                        this.isApplyingRemote = false;
+                try {
+                    const initialSnap = await getDoc(docRef);
+                    if (initialSnap.exists()) {
+                        this.applySnapshotData(initialSnap.data(), true);
                     }
+                } catch (err) {
+                    console.warn("Gagal baca awal Firestore (cek Rules allow read):", err);
+                }
+
+                this.unsubscribeFn = onSnapshot(docRef, { includeMetadataChanges: false }, (snap) => {
+                    if (!snap.exists()) return;
+                    this.applySnapshotData(snap.data(), false);
                 }, (error) => {
                     console.warn("Listener real-time terputus:", error);
-                    this.updateStatusUI(false, "Menyambung ulang...");
+                    this.updateStatusUI(false, "Menyambung ulang Firestore...");
                 });
             },
 
             async pushConfig(configObj) {
                 if (!this.db || this.isApplyingRemote) return false;
-                if (this.auth && !this.isAdminAuthenticated()) {
+                if (!this.isAdminAuthenticated()) {
                     showToast("Perubahan hanya tersimpan lokal. Login akun Email DKM agar tersinkron ke TV.", "error");
                     return false;
                 }
@@ -1828,30 +1836,30 @@
                         sanitized.videos = sanitized.videos.map(v => {
                             const copy = { ...v };
                             delete copy.objectUrl;
-                            if (copy.dataUrl && copy.dataUrl.length > 450000) {
+                            if (copy.dataUrl && copy.dataUrl.length > 350000) {
                                 delete copy.dataUrl;
                             }
                             return copy;
                         });
                     }
                     const jsonStr = JSON.stringify(sanitized);
-                    if (jsonStr.length > 920000) {
-                        showToast("Ukuran media terlalu besar untuk sinkronisasi cloud otomatis, perkecil gambar/QR.", "error");
+                    if (jsonStr.length > 950000) {
+                        showToast("Ukuran gambar/poster melebihi batas 1 MB Firestore! Hapus beberapa poster atau perkecil gambar.", "error");
                         return false;
                     }
                     const nowTs = Date.now();
                     this.lastUpdatedAt = nowTs;
-                    const docRef = doc(this.db, "artifacts", this.appId, "public", "data", "masjid_tv_state", "main_display");
+                    const docRef = this.getDisplayDocRef();
                     await setDoc(docRef, {
                         configJson: jsonStr,
                         updatedAt: nowTs,
-                        updatedBy: this.user?.email || this.user?.uid || "dkm"
+                        updatedBy: this.user?.email || "dkm"
                     });
                     this.updateStatusUI(true);
                     return true;
                 } catch (err) {
                     console.error("Gagal mengirim konfigurasi ke cloud:", err);
-                    showToast("Ditolak server Firebase (Pastikan sudah login akun DKM yang sah).", "error");
+                    showToast(`Gagal simpan ke Firebase: ${err?.code || err?.message || "Permission Denied"}`, "error");
                     return false;
                 }
             }
@@ -2635,7 +2643,7 @@
                 }
             },
 
-            applyRemoteConfig(remoteCfg) {
+            applyRemoteConfig(remoteCfg, silent = false) {
                 const prevVideos = Array.isArray(this.config.videos) ? this.config.videos : [];
                 const merged = this.mergeConfigSafe(remoteCfg);
                 if (Array.isArray(merged.videos)) {
@@ -2662,7 +2670,9 @@
                 this.buildSlides();
                 this.showSlide(0);
                 this.startQrRotation();
-                showToast("Tampilan TV diperbarui otomatis dari Admin!", "success");
+                if (!silent) {
+                    showToast("Tampilan TV diperbarui otomatis dari Admin!", "success");
+                }
             },
 
             applyKioskVisibility() {
