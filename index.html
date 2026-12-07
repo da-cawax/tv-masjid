@@ -1728,7 +1728,6 @@
                     this.auth = getAuth(app);
                     this.db = getFirestore(app);
 
-                    // Langsung jalankan pembacaan awal & listener real-time tanpa menunggu auth
                     this.updateStatusUI(true);
                     this.fetchInitialAndSubscribe();
 
@@ -2024,6 +2023,26 @@
                 reader.onload = (e) => resolve(e.target.result);
                 reader.onerror = reject;
                 reader.readAsDataURL(file);
+            });
+        }
+
+        function detectVideoNaturalDuration(videoUrl) {
+            return new Promise((resolve) => {
+                try {
+                    const tempVid = document.createElement("video");
+                    tempVid.preload = "metadata";
+                    tempVid.onloadedmetadata = () => {
+                        const dur = Number.isFinite(tempVid.duration) && tempVid.duration > 0
+                            ? Math.ceil(tempVid.duration)
+                            : 20;
+                        tempVid.removeAttribute("src");
+                        resolve(dur);
+                    };
+                    tempVid.onerror = () => resolve(20);
+                    tempVid.src = videoUrl;
+                } catch (_) {
+                    resolve(20);
+                }
             });
         }
 
@@ -3735,16 +3754,14 @@
                 });
                 wrap.querySelectorAll("[data-test-st]").forEach(btn => {
                     btn.addEventListener("click", () => {
-                        const item = this.draft.stream.list[Number(btn.dataset.testSt)];
-                        if (!item?.url) return;
-                        this.closeSettings();
-                        document.body.classList.add("is-live-stream-fullscreen");
-                        const liveCityBadge = document.getElementById("live-fullscreen-city-badge");
-                        if (liveCityBadge) liveCityBadge.textContent = item.badge || "TES STREAM";
-                        document.getElementById("slide-badge").textContent = item.badge || "TES STREAM";
-                        document.getElementById("slide-video-view").classList.remove("hidden");
-                        document.getElementById("slide-hadith-view").classList.add("hidden");
-                        StreamController.play(item.url);
+                        const st = this.draft.stream.list[Number(btn.dataset.testSt)];
+                        if (st?.url) {
+                            this.closeSettings();
+                            document.body.classList.add("is-live-stream-fullscreen");
+                            document.getElementById("slide-video-view")?.classList.remove("hidden");
+                            document.getElementById("live-fullscreen-city-badge").textContent = st.badge || "LIVE TEST";
+                            StreamController.play(st.url);
+                        }
                     });
                 });
                 wrap.querySelectorAll("[data-del-st]").forEach(btn => {
@@ -3757,7 +3774,7 @@
 
             async saveSettingsFromModal() {
                 const d = this.draft;
-                d.mosqueName = document.getElementById("input-mosque-name").value.trim() || "MASJID RAYA AL-IKHLAS";
+                d.mosqueName = document.getElementById("input-mosque-name").value.trim() || "MASJID RAYA";
                 d.theme = document.getElementById("input-theme").value;
                 d.layout = document.getElementById("input-layout").value;
                 d.mosqueAddress = document.getElementById("input-mosque-address").value.trim();
@@ -3765,11 +3782,11 @@
                 d.autoEidTheme = document.getElementById("input-auto-eid-theme").checked;
                 d.qrSlideIntervalSec = Math.max(4, Number(document.getElementById("input-qr-interval").value) || 10);
 
-                const citySelect = document.getElementById("select-city-id");
-                if (citySelect.value) {
-                    d.cityId = citySelect.value;
-                    const found = this.cities.find(c => c.id === citySelect.value);
-                    if (found) d.cityName = found.lokasi;
+                const selectedCityId = document.getElementById("select-city-id").value;
+                const foundCity = this.cities.find(c => c.id === selectedCityId);
+                if (foundCity) {
+                    d.cityId = foundCity.id;
+                    d.cityName = foundCity.lokasi;
                 }
 
                 d.adjustments = {
@@ -3790,11 +3807,13 @@
                 };
                 d.audioBellEnabled = document.getElementById("input-audio-bell").checked;
                 d.showImsak = document.getElementById("input-show-imsak").checked;
+
                 d.khusyukMode = {
                     enabled: document.getElementById("input-khusyuk-enabled").checked,
                     sholatDurationMin: Math.max(1, Number(document.getElementById("input-khusyuk-sholat-min").value) || 15),
                     jumatDurationMin: Math.max(5, Number(document.getElementById("input-khusyuk-jumat-min").value) || 60)
                 };
+
                 d.fastingReminder = {
                     enabled: document.getElementById("input-fasting-enabled").checked,
                     leadDays: Math.max(1, Number(document.getElementById("input-fasting-lead-days").value) || 7)
@@ -3823,28 +3842,16 @@
 
                 d.kajian = {
                     ...d.kajian,
+                    enabled: document.getElementById("input-kajian-enabled").checked,
                     jumatEnabled: document.getElementById("input-jumat-enabled").checked,
                     jumatBadge: document.getElementById("input-jumat-badge").value.trim() || "Sholat Jumat",
                     jumatTitle: document.getElementById("input-jumat-title").value.trim(),
+                    kajianBadge: document.getElementById("input-kajian-badge").value.trim() || "Kajian Rutin",
+                    kajianTitle: document.getElementById("input-kajian-title").value.trim(),
                     khatib: document.getElementById("input-jumat-khatib").value.trim(),
                     imam: document.getElementById("input-jumat-imam").value.trim(),
                     muadzin: document.getElementById("input-jumat-muadzin").value.trim(),
-                    khutbahTheme: document.getElementById("input-jumat-theme").value.trim(),
-                    enabled: document.getElementById("input-kajian-enabled").checked,
-                    kajianBadge: document.getElementById("input-kajian-badge").value.trim() || "Kajian Rutin",
-                    kajianTitle: document.getElementById("input-kajian-title").value.trim(),
-                    weeklyList: (d.kajian?.weeklyList || []).map((item, idx) => {
-                        const actEl = document.querySelector(`[data-k-act="${idx}"]`);
-                        const dayEl = document.querySelector(`[data-k-field="day"][data-idx="${idx}"]`);
-                        const topicEl = document.querySelector(`[data-k-field="topic"][data-idx="${idx}"]`);
-                        const spkEl = document.querySelector(`[data-k-field="speaker"][data-idx="${idx}"]`);
-                        return {
-                            active: actEl ? actEl.checked : item.active !== false,
-                            day: dayEl ? dayEl.value.trim() : (item.day || ""),
-                            topic: topicEl ? topicEl.value.trim() : (item.topic || ""),
-                            speaker: spkEl ? spkEl.value.trim() : (item.speaker || "")
-                        };
-                    })
+                    khutbahTheme: document.getElementById("input-jumat-theme").value.trim()
                 };
 
                 d.ramadhan = {
@@ -3866,7 +3873,7 @@
                 this.saveToStorage();
                 this.closeSettings();
                 this.applyThemeAndIdentity();
-                await PrayerService.fetchDailySchedule(this.config.cityId, new Date(), false);
+                await PrayerService.fetchDailySchedule(this.config.cityId, new Date(), true);
                 this.renderPrayerCards();
                 this.updateClockAndCountdowns();
                 this.hadithCycleIdx = 0;
@@ -3875,53 +3882,11 @@
                 this.showSlide(0);
                 this.startQrRotation();
 
-                if (window.CloudSyncService) {
-                    const synced = await window.CloudSyncService.pushConfig(this.config);
-                    if (synced) {
-                        showToast("Pengaturan disimpan & langsung tersinkron ke layar TV!", "success");
-                        return;
-                    }
-                }
-                showToast("Pengaturan berhasil disimpan dan diterapkan!", "success");
-            },
-
-            async exportLiveHtml() {
-                try {
-                    const activeCfg = this.draft ? JSON.parse(JSON.stringify(this.draft)) : JSON.parse(JSON.stringify(this.config));
-                    if (Array.isArray(activeCfg.videos)) {
-                        for (const vid of activeCfg.videos) {
-                            if (!vid.dataUrl && vid.id) {
-                                const blob = await VideoMediaDB.getBlob(vid.id);
-                                if (blob) {
-                                    vid.dataUrl = await readFileAsOriginalDataUrl(blob);
-                                }
-                            }
-                            delete vid.objectUrl;
-                        }
-                    }
-                    const cloneDoc = document.documentElement.cloneNode(true);
-                    cloneDoc.querySelector("#settings-modal")?.remove();
-                    cloneDoc.querySelector("#btn-open-settings")?.remove();
-                    const embedScript = document.createElement("script");
-                    embedScript.textContent = `window.__EMBEDDED_MASJID_CONFIG__ = ${JSON.stringify(activeCfg)};`;
-                    const headEl = cloneDoc.querySelector("head");
-                    if (headEl) headEl.insertBefore(embedScript, headEl.firstChild);
-
-                    const fullHtml = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
-                    const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement("a");
-                    a.href = url;
-                    a.download = `TV-Masjid-Live-${(activeCfg.mosqueName || "Masjid").replace(/[^a-zA-Z0-9]/g, "_")}.html`;
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                    setTimeout(() => URL.revokeObjectURL(url), 5000);
-                    showToast("File cadangan TV Mode Live (.html) berhasil diunduh!", "success");
-                } catch (err) {
-                    console.error("Gagal export HTML:", err);
-                    showToast("Gagal membuat file HTML offline.", "error");
-                }
+                const pushed = await window.CloudSyncService?.pushConfig?.(this.config);
+                showToast(
+                    pushed ? "Tersimpan & tersinkron otomatis ke semua layar TV!" : "Pengaturan disimpan di browser lokal.",
+                    "success"
+                );
             },
 
             bindEvents() {
@@ -3945,6 +3910,7 @@
                 document.getElementById("input-dkm-password")?.addEventListener("keydown", (e) => {
                     if (e.key === "Enter") this.verifyAdminPinAndOpen();
                 });
+
                 document.getElementById("btn-dkm-logout")?.addEventListener("click", async () => {
                     this.sessionDkmUnlocked = false;
                     await window.CloudSyncService?.logoutDkm?.();
@@ -3955,11 +3921,32 @@
                 document.getElementById("clock-hm")?.addEventListener("click", () => {
                     this.clockClicks += 1;
                     clearTimeout(this.clockClickTimer);
-                    this.clockClickTimer = setTimeout(() => { this.clockClicks = 0; }, 1800);
                     if (this.clockClicks >= 5) {
                         this.clockClicks = 0;
                         this.requestAdminAccess();
+                    } else {
+                        this.clockClickTimer = setTimeout(() => { this.clockClicks = 0; }, 2000);
                     }
+                });
+
+                document.getElementById("btn-toggle-kiosk-mode")?.addEventListener("click", () => {
+                    const current = localStorage.getItem("masjid_tv_kiosk_hidden") === "1";
+                    localStorage.setItem("masjid_tv_kiosk_hidden", current ? "0" : "1");
+                    this.applyKioskVisibility();
+                    showToast(current ? "Tombol Admin ditampilkan kembali." : "Tombol Admin disembunyikan untuk layar TV.", "info");
+                });
+
+                document.querySelectorAll(".dkm-tab-btn").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        document.querySelectorAll(".dkm-tab-btn").forEach(b => {
+                            b.classList.remove("border-[var(--accent-gold)]", "text-[var(--accent-gold)]");
+                            b.classList.add("border-transparent", "opacity-70");
+                        });
+                        btn.classList.add("border-[var(--accent-gold)]", "text-[var(--accent-gold)]");
+                        btn.classList.remove("border-transparent", "opacity-70");
+                        document.querySelectorAll(".dkm-tab-content").forEach(c => c.classList.add("hidden"));
+                        document.getElementById(btn.dataset.tab)?.classList.remove("hidden");
+                    });
                 });
 
                 document.getElementById("btn-prev-slide")?.addEventListener("click", () => this.showSlide(this.currentSlideIdx - 1));
@@ -3976,75 +3963,6 @@
                     this.resumeAfterWorshipOverlay();
                 });
 
-                document.querySelectorAll(".dkm-tab-btn").forEach(btn => {
-                    btn.addEventListener("click", () => {
-                        document.querySelectorAll(".dkm-tab-btn").forEach(b => {
-                            b.classList.remove("border-[var(--accent-gold)]", "text-[var(--accent-gold)]");
-                            b.classList.add("border-transparent", "opacity-70");
-                        });
-                        btn.classList.add("border-[var(--accent-gold)]", "text-[var(--accent-gold)]");
-                        btn.classList.remove("border-transparent", "opacity-70");
-
-                        document.querySelectorAll(".dkm-tab-content").forEach(c => c.classList.add("hidden"));
-                        document.getElementById(btn.dataset.tab)?.classList.remove("hidden");
-                    });
-                });
-
-                document.getElementById("input-logo-file")?.addEventListener("change", async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file || !this.draft) return;
-                    this.draft.logoDataUrl = await compressImageForCloud(file, 320, 0.85);
-                    showToast("Logo masjid siap diterapkan!", "info");
-                });
-                document.getElementById("input-theme")?.addEventListener("change", (e) => {
-                    if (this.draft) this.draft.theme = e.target.value;
-                    document.documentElement.setAttribute("data-theme", e.target.value);
-                });
-                document.getElementById("btn-clear-logo")?.addEventListener("click", () => {
-                    if (this.draft) this.draft.logoDataUrl = "";
-                    showToast("Logo masjid dihapus.", "info");
-                });
-
-                document.getElementById("input-qr-slide-upload")?.addEventListener("change", async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file || !this.draft) return;
-                    const dataUrl = await compressImageForCloud(file, 600, 0.88);
-                    this.draft.qrSlides.push({
-                        badge: "INFAQ & SADAQAH",
-                        title: this.draft.mosqueName || "DKM MASJID",
-                        subtitle: "Scan QR Code melalui Mobile Banking / E-Wallet",
-                        dataUrl
-                    });
-                    this.renderQrSlidesAdmin();
-                    e.target.value = "";
-                });
-
-                document.getElementById("input-city-search")?.addEventListener("input", async (e) => {
-                    const q = e.target.value.trim();
-                    this.renderCityOptions(q);
-                    if (q.length >= 3) {
-                        try {
-                            const res = await fetch(`https://api.myquran.com/v2/sholat/kota/cari/${encodeURIComponent(q)}`);
-                            const json = await res.json();
-                            if (json?.status && Array.isArray(json.data)) {
-                                json.data.forEach(c => {
-                                    if (!this.cities.some(existing => existing.id === c.id)) {
-                                        this.cities.push({ id: c.id, lokasi: c.lokasi });
-                                    }
-                                });
-                                this.renderCityOptions(q);
-                            }
-                        } catch (_) {}
-                    }
-                });
-
-                document.getElementById("btn-sync-now")?.addEventListener("click", async () => {
-                    const cityId = document.getElementById("select-city-id").value || this.config.cityId;
-                    await PrayerService.fetchDailySchedule(cityId, new Date(), true);
-                    this.renderPrayerCards();
-                    showToast("Jadwal sholat Kemenag berhasil disinkronkan!", "success");
-                });
-
                 document.getElementById("btn-sim-adzan")?.addEventListener("click", () => {
                     this.closeSettings();
                     this.triggerAdzanSequence("dzuhur", "DZUHUR (SIMULASI)", true);
@@ -4057,26 +3975,74 @@
                     this.closeSettings();
                     this.activateKhusyukMode(1, false);
                 });
-                document.getElementById("btn-test-bell")?.addEventListener("click", () => {
-                    const prev = this.config.audioBellEnabled;
-                    this.config.audioBellEnabled = true;
-                    ChimeAudio.playGentleBell();
-                    this.config.audioBellEnabled = prev;
+                document.getElementById("btn-test-bell")?.addEventListener("click", () => ChimeAudio.playGentleBell());
+
+                document.getElementById("input-city-search")?.addEventListener("input", async (e) => {
+                    const q = e.target.value.trim();
+                    this.renderCityOptions(q);
+                    if (q.length >= 3) {
+                        try {
+                            const res = await fetch(`https://api.myquran.com/v2/sholat/kota/cari/${encodeURIComponent(q)}`);
+                            const json = await res.json();
+                            if (json?.status && Array.isArray(json.data)) {
+                                json.data.forEach(item => {
+                                    if (!this.cities.some(c => c.id === item.id)) {
+                                        this.cities.push({ id: item.id, lokasi: item.lokasi });
+                                    }
+                                });
+                                this.renderCityOptions(q);
+                            }
+                        } catch (_) {}
+                    }
+                });
+
+                document.getElementById("btn-sync-now")?.addEventListener("click", async () => {
+                    const cityId = document.getElementById("select-city-id").value;
+                    await PrayerService.fetchDailySchedule(cityId, new Date(), true);
+                    showToast("Jadwal sholat Kemenag berhasil disinkronkan!", "success");
+                });
+
+                document.getElementById("input-logo-file")?.addEventListener("change", async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    this.draft.logoDataUrl = await compressImageForCloud(file, 360, 0.85);
+                    showToast("Logo masjid siap diterapkan.", "success");
+                });
+                document.getElementById("btn-clear-logo")?.addEventListener("click", () => {
+                    this.draft.logoDataUrl = "";
+                    showToast("Logo masjid dihapus.", "info");
+                });
+
+                document.getElementById("input-qr-slide-upload")?.addEventListener("change", async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const dataUrl = await compressImageForCloud(file, 600, 0.88);
+                    this.draft.qrSlides.push({
+                        badge: "SCAN QR CODE",
+                        title: this.draft.mosqueName || "DKM MASJID",
+                        subtitle: "Scan menggunakan Kamera HP / E-Wallet",
+                        dataUrl
+                    });
+                    this.renderQrSlidesAdmin();
+                    e.target.value = "";
                 });
 
                 document.getElementById("btn-add-hadith")?.addEventListener("click", () => {
-                    if (!this.draft) return;
-                    this.draft.hadithList.push({ arabic: "", translation: "", source: "" });
+                    this.draft.hadithList.push({
+                        arabic: "",
+                        translation: "",
+                        source: ""
+                    });
                     this.renderHadithAdmin();
                 });
 
                 document.getElementById("input-poster-upload")?.addEventListener("change", async (e) => {
                     const file = e.target.files?.[0];
-                    if (!file || !this.draft) return;
-                    const dataUrl = await compressImageForCloud(file, 1280, 0.8);
+                    if (!file) return;
+                    const dataUrl = await compressImageForCloud(file, 1280, 0.82);
                     this.draft.posters.push({
                         badge: "Pengumuman",
-                        title: file.name.replace(/\.[^/.]+$/, ""),
+                        title: "",
                         caption: "",
                         dataUrl
                     });
@@ -4086,12 +4052,15 @@
 
                 document.getElementById("input-video-upload")?.addEventListener("change", async (e) => {
                     const file = e.target.files?.[0];
-                    if (!file || !this.draft) return;
+                    if (!file) return;
                     const id = "vid_" + Date.now();
                     const objectUrl = URL.createObjectURL(file);
-                    const durationSec = (await detectVideoNaturalDuration(objectUrl)) || 20;
+                    const durationSec = await detectVideoNaturalDuration(objectUrl);
                     await VideoMediaDB.saveBlob(id, file);
-                    const dataUrl = file.size <= 25 * 1024 * 1024 ? await readFileAsOriginalDataUrl(file) : "";
+                    let dataUrl = "";
+                    if (file.size <= 320 * 1024) {
+                        dataUrl = await readFileAsOriginalDataUrl(file);
+                    }
                     this.draft.videos.push({
                         id,
                         badge: "Video Masjid",
@@ -4103,60 +4072,42 @@
                     });
                     this.renderVideoAdmin();
                     e.target.value = "";
+                    showToast(`Video ditambahkan (durasi ${durationSec} detik).`, "success");
                 });
 
                 document.getElementById("btn-add-kajian")?.addEventListener("click", () => {
-                    if (!this.draft) return;
-                    this.draft.kajian.weeklyList.push({ active: true, day: "Jumat • Ba'da Maghrib", topic: "", speaker: "" });
+                    this.draft.kajian.weeklyList.push({
+                        active: true,
+                        day: "Sabtu • Ba'da Subuh",
+                        topic: "",
+                        speaker: ""
+                    });
                     this.renderKajianAdmin();
                 });
 
                 document.getElementById("btn-add-stream")?.addEventListener("click", () => {
-                    if (!this.draft) return;
                     this.draft.stream.list.push({
                         active: true,
-                        badge: "LIVE MAKKAH",
+                        badge: "LIVE STREAM",
                         title: "",
-                        url: "https://al-ekhbaria-prod-dub.shahid.net/out/v1/9885cab0a3ec4008b53bae57a27ca76b/index.m3u8",
+                        url: "",
                         durationSec: 30
                     });
                     this.renderStreamAdmin();
                 });
 
-                document.getElementById("btn-toggle-kiosk-mode")?.addEventListener("click", () => {
-                    const cur = localStorage.getItem("masjid_tv_kiosk_hidden") === "1";
-                    localStorage.setItem("masjid_tv_kiosk_hidden", cur ? "0" : "1");
-                    this.applyKioskVisibility();
-                    if (!cur) {
-                        this.sessionDkmUnlocked = false;
-                        window.CloudSyncService?.logoutDkm?.();
-                        this.closeSettings();
-                        showToast("Mode TV Bersih aktif & sesi Admin dikunci. Ketuk 5x jam digital untuk login kembali.", "info");
-                    } else {
-                        showToast("Tombol Admin ditampilkan kembali.", "info");
+                document.getElementById("btn-export-json")?.addEventListener("click", () => {
+                    const clean = JSON.parse(JSON.stringify(this.draft || this.config));
+                    if (Array.isArray(clean.videos)) {
+                        clean.videos.forEach(v => { delete v.objectUrl; });
                     }
-                });
-
-                document.getElementById("btn-export-json")?.addEventListener("click", async () => {
-                    const exportObj = JSON.parse(JSON.stringify(this.draft || this.config));
-                    if (Array.isArray(exportObj.videos)) {
-                        for (const vid of exportObj.videos) {
-                            if (!vid.dataUrl && vid.id) {
-                                const blob = await VideoMediaDB.getBlob(vid.id);
-                                if (blob) vid.dataUrl = await readFileAsOriginalDataUrl(blob);
-                            }
-                            delete vid.objectUrl;
-                        }
-                    }
-                    const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
+                    const blob = new Blob([JSON.stringify(clean, null, 2)], { type: "application/json" });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement("a");
                     a.href = url;
                     a.download = `backup-tv-masjid-${new Date().toISOString().slice(0, 10)}.json`;
-                    document.body.appendChild(a);
                     a.click();
-                    a.remove();
-                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+                    URL.revokeObjectURL(url);
                 });
 
                 document.getElementById("input-import-json")?.addEventListener("change", async (e) => {
@@ -4165,21 +4116,9 @@
                     try {
                         const text = await file.text();
                         const parsed = JSON.parse(text);
-                        const merged = this.mergeConfigSafe(parsed);
-                        if (Array.isArray(merged.videos)) {
-                            for (const vid of merged.videos) {
-                                if (vid.dataUrl) {
-                                    const res = await fetch(vid.dataUrl);
-                                    const blob = await res.blob();
-                                    vid.id = vid.id || ("vid_" + Date.now() + Math.random().toString(36).slice(2, 6));
-                                    await VideoMediaDB.saveBlob(vid.id, blob);
-                                    vid.objectUrl = vid.dataUrl;
-                                }
-                            }
-                        }
-                        this.draft = merged;
+                        this.draft = this.mergeConfigSafe(parsed);
                         this.populateSettingsForm();
-                        showToast("Backup JSON berhasil dimuat! Klik Simpan & Terapkan.", "success");
+                        await this.saveSettingsFromModal();
                     } catch (_) {
                         showToast("File JSON tidak valid.", "error");
                     }
@@ -4189,7 +4128,7 @@
                 document.getElementById("btn-reset-default")?.addEventListener("click", () => {
                     this.draft = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
                     this.populateSettingsForm();
-                    showToast("Pengaturan dikembalikan ke standar awal. Klik Simpan & Terapkan.", "info");
+                    showToast("Formulir dikembalikan ke pengaturan awal. Klik Simpan & Terapkan untuk menerapkan.", "info");
                 });
             }
         };
