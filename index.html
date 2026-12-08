@@ -1,28 +1,34 @@
 <!DOCTYPE html>
 <html lang="id" data-theme="haramain">
 <head>
+    <!-- V4: Smart Priority Announcement; preserves V3 Content Scheduler. -->
+    <!-- Build: Masjid At-Taqwa GSO TV V7.5 | Live Haramain immersive mode -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Layar Informasi TV Masjid Digital</title>
+    <title>Layar Informasi Masjid At-Taqwa GSO | V7.5</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <style>
+        #v2-network-notice { position:fixed; left:50%; bottom:3.8rem; transform:translateX(-50%); z-index:9998; display:none; max-width:90vw; padding:.55rem 1rem; border-radius:999px; background:rgba(120,53,15,.94); color:#fff; font:700 12px/1.35 system-ui,sans-serif; text-align:center; box-shadow:0 8px 24px #0005; }
+        #v2-network-notice.visible { display:block; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.4.12"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root, [data-theme="emerald"] {
-            --bg-primary: #062119;
-            --bg-secondary: #0b3327;
-            --surface-card: rgba(11, 46, 36, 0.85);
-            --surface-highlight: rgba(16, 185, 129, 0.18);
+            --bg-primary: #031a14;
+            --bg-secondary: #083328;
+            --surface-card: rgba(9, 44, 35, 0.85);
+            --surface-highlight: rgba(16, 185, 129, 0.16);
             --border-subtle: rgba(52, 211, 153, 0.22);
-            --border-strong: rgba(251, 191, 36, 0.75);
+            --border-strong: rgba(251, 191, 36, 0.72);
             --text-primary: #f8fafc;
             --text-secondary: #cbd5e1;
             --text-muted: #94a3b8;
-            --accent-primary: #10b981;
+            --accent-primary: #34d399;
             --accent-gold: #fbbf24;
-            --ticker-bg: #041510;
+            --ticker-bg: #02120e;
         }
 
         [data-theme="midnight"] {
@@ -181,6 +187,16 @@
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132'%3E%3Cg fill='none' stroke='%23fbbf24' stroke-width='0.95'%3E%3Cpolygon points='66,8 73,27 91,15 88,37 110,36 96,53 116,66 96,79 110,96 88,95 91,117 73,105 66,124 59,105 41,117 44,95 22,96 36,79 16,66 36,53 22,36 44,37 41,15 59,27'/%3E%3Cpolygon points='66,24 71,39 85,31 81,47 97,51 85,66 97,81 81,85 85,101 71,93 66,108 61,93 47,101 51,85 35,81 47,66 35,51 51,47 47,31 61,39'/%3E%3Cpolygon points='66,44 70,54 81,51 76,61 85,66 76,71 81,81 70,78 66,88 62,78 51,81 56,71 47,66 56,61 51,51 62,54'/%3E%3C/g%3E%3C/svg%3E");
         }
 
+        .islamic-pattern::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            background: none;
+        }
+
         [data-theme="light"] .islamic-pattern::before,
         [data-theme="quba"] .islamic-pattern::before {
             opacity: 0.2;
@@ -191,6 +207,78 @@
             opacity: 0.22;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132'%3E%3Cg fill='none' stroke='%238c6d3f' stroke-width='0.95'%3E%3Cpolygon points='66,8 73,27 91,15 88,37 110,36 96,53 116,66 96,79 110,96 88,95 91,117 73,105 66,124 59,105 41,117 44,95 22,96 36,79 16,66 36,53 22,36 44,37 41,15 59,27'/%3E%3Cpolygon points='66,24 71,39 85,31 81,47 97,51 85,66 97,81 81,85 85,101 71,93 66,108 61,93 47,101 51,85 35,81 47,66 35,51 51,47 47,31 61,39'/%3E%3C/g%3E%3C/svg%3E");
         }
+
+        /* V7.4: identitas background card berbeda untuk setiap tema; tekstur dibuat renggang dan lembut */
+        .slide-wood-card {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 8px 22px rgba(0,0,0,.10);
+        }
+        .slide-wood-card > * { position: relative; z-index: 1; }
+        .slide-wood-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            border-radius: inherit;
+            opacity: .42;
+            background-repeat: repeat;
+        }
+        /* Emerald Mosque: pola bintang/geometri Islami yang jarang */
+        [data-theme="emerald"] .slide-wood-card::before, :root .slide-wood-card::before {
+            background-image: radial-gradient(circle at 18px 18px, rgba(167,243,208,.20) 1.2px, transparent 1.8px), linear-gradient(135deg, transparent 48%, rgba(167,243,208,.07) 49%, transparent 50%);
+            background-size: 58px 58px, 100% 100%;
+            opacity: .48;
+        }
+        /* Masajid Modern: bidang diagonal lebar, bukan garis serat rapat */
+        [data-theme="midnight"] .slide-wood-card::before {
+            background-image: repeating-linear-gradient(135deg, transparent 0 34px, rgba(147,197,253,.10) 35px 36px, transparent 37px 72px), radial-gradient(ellipse at 90% 10%, rgba(56,189,248,.13), transparent 48%);
+            opacity: .55;
+        }
+        /* Nabawi Gold: lengkung mihrab yang lembut */
+        [data-theme="nabawi"] .slide-wood-card::before {
+            background-image: radial-gradient(ellipse at 50% 115%, transparent 0 42px, rgba(251,191,36,.12) 43px 44px, transparent 45px 68px, rgba(251,191,36,.08) 69px 70px, transparent 71px), linear-gradient(90deg, transparent, rgba(251,191,36,.045), transparent);
+            background-size: 150px 110px, 100% 100%;
+            opacity: .62;
+        }
+        /* Minimalist Light: nyaris polos dengan titik aksen yang jarang */
+        [data-theme="light"] .slide-wood-card::before {
+            background-image: radial-gradient(circle, rgba(71,85,105,.10) 1px, transparent 1.6px), linear-gradient(120deg, rgba(255,255,255,.30), transparent 55%);
+            background-size: 74px 74px, 100% 100%;
+            opacity: .38;
+        }
+        /* Quba Pearl: pola lingkaran/ubin turquoise berjarak lebar */
+        [data-theme="quba"] .slide-wood-card::before {
+            background-image: radial-gradient(circle at center, transparent 0 17px, rgba(45,212,191,.15) 18px 19px, transparent 20px 31px), radial-gradient(circle at center, rgba(255,255,255,.18) 1px, transparent 2px);
+            background-size: 76px 76px, 38px 38px;
+            opacity: .58;
+        }
+        /* Marmer Haramain: urat marmer tipis dan tidak berulang rapat */
+        [data-theme="haramain"] .slide-wood-card::before {
+            background-image: linear-gradient(122deg, transparent 0 31%, rgba(212,175,115,.17) 31.3%, transparent 31.8% 62%, rgba(212,175,115,.11) 62.3%, transparent 62.8%), linear-gradient(24deg, transparent 0 72%, rgba(255,255,255,.10) 72.3%, transparent 72.8%);
+            background-size: 240px 180px, 310px 220px;
+            opacity: .66;
+        }
+        /* Idul Fitri: motif ketupat renggang; tanpa serat kayu */
+        [data-theme="idulfitri"] .slide-wood-card { border-color: rgba(253,224,71,.52) !important; }
+        [data-theme="idulfitri"] .slide-wood-card::before {
+            opacity: .58;
+            background-image: radial-gradient(circle at 50% 50%, transparent 0 18px, rgba(250,204,21,.23) 19px 20px, transparent 21px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23facc15' stroke-opacity='.25' stroke-width='1.5'%3E%3Cpath d='M60 12 78 30 60 48 42 30Z M60 72 78 90 60 108 42 90Z M12 60 30 42 48 60 30 78Z M72 60 90 42 108 60 90 78Z'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 160px 160px, 120px 120px;
+        }
+        /* Idul Adha: ornamen bulan sabit dan siluet Ka'bah renggang; tanpa serat kayu */
+        [data-theme="iduladha"] .slide-wood-card { border-color: rgba(252,211,77,.5) !important; }
+        [data-theme="iduladha"] .slide-wood-card::before {
+            opacity: .56;
+            background-image: radial-gradient(circle at 80% 22%, rgba(252,211,77,.16) 1.4px, transparent 2px), linear-gradient(145deg, transparent 70%, rgba(252,211,77,.08) 70.5%, transparent 71%);
+            background-size: 54px 54px, 100% 100%;
+        }
+        [data-theme="idulfitri"] .eid-only-decor { background-image: linear-gradient(105deg,rgba(6,95,65,.96),rgba(20,83,45,.92)); border-color:rgba(253,224,71,.72); box-shadow:0 8px 24px rgba(0,0,0,.2),inset 0 0 22px rgba(250,204,21,.08); }
+        [data-theme="iduladha"] .eid-only-decor { background-image: linear-gradient(105deg,rgba(75,20,31,.97),rgba(111,36,38,.94)); border-color:rgba(252,211,77,.72); box-shadow:0 8px 24px rgba(0,0,0,.24),inset 0 0 22px rgba(252,211,77,.08); }
+        [data-theme="idulfitri"] .eid-only-decor::after { content:"✧  ◈  ✧"; color:rgba(253,224,71,.45); letter-spacing:.5rem; font-size:1.1rem; }
+        [data-theme="iduladha"] .eid-only-decor::after { content:"☾  ✦  🕋"; color:rgba(252,211,77,.55); letter-spacing:.25rem; font-size:1.1rem; }
 
         @keyframes eidSway {
             0%, 100% { transform: rotate(-2.5deg); }
@@ -326,10 +414,149 @@
             grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         }
 
+
+
+        /* V7.6: Mode Live Haramain - Prayer Cards Full Width — video menjadi fokus, jadwal sholat tetap terlihat */
+        body.is-live-stream-mode {
+            overflow: hidden !important;
+            background: #000 !important;
+        }
+        body.is-live-stream-mode #burnin-shift-wrapper {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) !important;
+            grid-template-rows: minmax(0, 1fr) auto !important;
+            gap: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            max-height: 100dvh !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
+            transform: none !important;
+        }
+        body.is-live-stream-mode #burnin-shift-wrapper > header,
+        body.is-live-stream-mode #burnin-shift-wrapper > footer,
+        body.is-live-stream-mode #main-qris-panel {
+            display: none !important;
+        }
+        body.is-live-stream-mode #burnin-shift-wrapper > main.tv-main-stage {
+            display: flex !important;
+            grid-column: 1 !important;
+            grid-row: 1 !important;
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            flex: 1 1 auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            gap: 0 !important;
+            overflow: hidden !important;
+        }
+        body.is-live-stream-mode #main-carousel-panel {
+            display: flex !important;
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            flex: 1 1 auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            gap: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background: #000 !important;
+        }
+        body.is-live-stream-mode #main-carousel-panel > div:first-child,
+        body.is-live-stream-mode #main-carousel-panel > .eid-only-decor,
+        body.is-live-stream-mode #main-carousel-panel > #slide-progress-bar {
+            display: none !important;
+        }
+        body.is-live-stream-mode #main-carousel-panel > div:nth-child(3) {
+            position: relative !important;
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            flex: 1 1 auto !important;
+            overflow: hidden !important;
+        }
+        body.is-live-stream-mode #slide-video-view {
+            position: absolute !important;
+            inset: 0 !important;
+            display: flex !important;
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: #000 !important;
+        }
+        body.is-live-stream-mode #hls-video-player:not(.hidden),
+        body.is-live-stream-mode #youtube-iframe-player:not(.hidden) {
+            display: block !important;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+            object-fit: contain !important;
+            background: #000 !important;
+        }
+        body.is-live-stream-mode #slide-video-view > div:last-child {
+            z-index: 5 !important;
+            top: auto !important;
+            right: auto !important;
+            left: 1rem !important;
+            bottom: 1rem !important;
+            opacity: .82;
+        }
+        body.is-live-stream-mode #burnin-shift-wrapper > section {
+            display: block !important;
+            grid-column: 1 !important;
+            grid-row: 2 !important;
+            width: 100% !important;
+            padding: .35rem .65rem .55rem !important;
+            margin: 0 !important;
+            background: rgba(0,0,0,.94) !important;
+            border-top: 1px solid rgba(255,255,255,.18) !important;
+        }
+        body.is-live-stream-mode #burnin-shift-wrapper > section > div:first-child {
+            display: none !important;
+        }
+        body.is-live-stream-mode #prayer-cards-grid {
+            display: grid !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+            grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+            gap: .4rem !important;
+        }
+        /* Jika Imsak dimatikan, ada 6 kartu: bagi lebar menjadi 6 kolom penuh. */
+        body.is-live-stream-mode #prayer-cards-grid[data-card-count="6"] {
+            grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        }
+        body.is-live-stream-mode #prayer-cards-grid > * {
+            min-width: 0 !important;
+            padding: .4rem .25rem !important;
+        }
+        body.is-live-stream-mode #prayer-cards-grid * {
+            line-height: 1.2 !important;
+        }
+        @media (max-width: 700px) {
+            body.is-live-stream-mode #prayer-cards-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            }
+        }
+
         /* Anti-Burn-In Pixel Shift untuk Layar TV OLED / LED */
         #burnin-shift-wrapper {
             transition: transform 1.8s ease-in-out;
             will-change: transform;
+        }
+        body[data-layout="totem"] main.tv-main-stage {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        body[data-layout="totem"] #prayer-cards-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         }
 
         /* Mode Khusus Video Upload Portrait: Kiri Full-Height, Kanan Slide Informasi (Tanpa QRIS) */
@@ -427,10 +654,10 @@
             }
         }
 
-        #burnin-shift-wrapper > header,
-        #burnin-shift-wrapper > main,
-        #burnin-shift-wrapper > section,
-        #burnin-shift-wrapper > footer {
+        body.tv-viewport > header,
+        body.tv-viewport > main,
+        body.tv-viewport > section,
+        body.tv-viewport > footer {
             position: relative;
             z-index: 1;
         }
@@ -441,85 +668,6 @@
             border: 1px solid var(--border-subtle);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            overflow: hidden;
-        }
-
-        /* Tekstur & Motif Khas Card Per Tema */
-        .glass-panel::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            opacity: 0.24;
-            border-radius: inherit;
-        }
-
-        .glass-panel > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        /* 1. Nabawi Gold: Tekstur Serat Kayu Hangat Alami */
-        [data-theme="nabawi"] .glass-panel::before {
-            opacity: 0.34;
-            background-size: 100% 100%, 240px 48px, 160px 32px;
-            background-image:
-                radial-gradient(ellipse 130% 70% at 25% 35%, rgba(217, 119, 6, 0.2), rgba(69, 26, 3, 0.28) 70%),
-                repeating-linear-gradient(1.5deg, rgba(251, 191, 36, 0.11) 0px, rgba(251, 191, 36, 0.11) 1px, transparent 1px, transparent 5px),
-                repeating-linear-gradient(-1.2deg, rgba(92, 40, 12, 0.34) 0px, rgba(92, 40, 12, 0.34) 2px, transparent 2px, transparent 11px);
-        }
-
-        /* 2. Marmer Haramain: Tekstur Urat Marmer Putih Keemasan */
-        [data-theme="haramain"] .glass-panel::before {
-            opacity: 0.42;
-            background-size: 280px 280px;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cpath d='M-20 40 Q 60 25, 110 75 T 230 110 T 300 155' fill='none' stroke='%23c6862c' stroke-width='1.3' stroke-opacity='0.28'/%3E%3Cpath d='M10 190 Q 95 160, 155 205 T 290 235' fill='none' stroke='%23b4863a' stroke-width='1.1' stroke-opacity='0.22'/%3E%3Cpath d='M140 -10 Q 170 80, 125 140 T 175 290' fill='none' stroke='%23d97706' stroke-width='0.85' stroke-opacity='0.18'/%3E%3C/svg%3E");
-        }
-
-        /* 3. Emerald Mosque: Motif Bintang Segi Delapan & Lingkaran Arabesque */
-        [data-theme="emerald"] .glass-panel::before {
-            opacity: 0.22;
-            background-size: 72px 72px;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpolygon points='36,6 44,20 58,14 52,28 66,36 52,44 58,58 44,52 36,66 28,52 14,58 20,44 6,36 20,28 14,14 28,20' fill='none' stroke='%2334d399' stroke-width='0.95'/%3E%3Ccircle cx='36' cy='36' r='26' fill='none' stroke='%23fbbf24' stroke-width='0.65' stroke-dasharray='3 4'/%3E%3Ccircle cx='36' cy='36' r='10' fill='none' stroke='%2334d399' stroke-width='0.6'/%3E%3C/svg%3E");
-        }
-
-        /* 4. Masajid Modern (Midnight): Motif Serat Kayu Jati Elegan */
-        [data-theme="midnight"] .glass-panel::before {
-            opacity: 0.32;
-            background-size: 100% 100%, 260px 52px, 180px 36px;
-            background-image:
-                radial-gradient(ellipse 130% 75% at 30% 35%, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.35) 75%),
-                repeating-linear-gradient(1.8deg, rgba(148, 163, 184, 0.12) 0px, rgba(148, 163, 184, 0.12) 1px, transparent 1px, transparent 6px),
-                repeating-linear-gradient(-1.4deg, rgba(30, 41, 59, 0.42) 0px, rgba(30, 41, 59, 0.42) 2px, transparent 2px, transparent 12px);
-        }
-
-        /* 5A. Quba Pearl: Motif Lengkung Kubah Tosca Lembut */
-        [data-theme="quba"] .glass-panel::before {
-            opacity: 0.25;
-            background-size: 64px 64px;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M4 36 C 4 16, 20 8, 32 4 C 44 8, 60 16, 60 36' fill='none' stroke='%230d9488' stroke-width='1.1'/%3E%3Cpath d='M12 58 C 12 42, 22 36, 32 32 C 42 36, 52 42, 52 58' fill='none' stroke='%2314b8a6' stroke-width='0.85'/%3E%3C/svg%3E");
-        }
-
-        /* 5B. Minimalist Light: Motif Kisi Geometris Zamrud Bersih */
-        [data-theme="light"] .glass-panel::before {
-            opacity: 0.22;
-            background-size: 56px 56px;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpolygon points='28,4 52,28 28,52 4,28' fill='none' stroke='%23059669' stroke-width='0.9'/%3E%3Crect x='16' y='16' width='24' height='24' fill='none' stroke='%2310b981' stroke-width='0.65'/%3E%3Ccircle cx='28' cy='28' r='2' fill='%23059669'/%3E%3C/svg%3E");
-        }
-
-        /* 6A. Idul Fitri: Motif Anyaman Ketupat Emas */
-        [data-theme="idulfitri"] .glass-panel::before {
-            opacity: 0.3;
-            background-size: 48px 48px;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpolygon points='24,2 46,24 24,46 2,24' fill='none' stroke='%23fde047' stroke-width='1.05'/%3E%3Cline x1='13' y1='13' x2='35' y2='35' stroke='%23fbbf24' stroke-width='0.8'/%3E%3Cline x1='18' y1='8' x2='40' y2='30' stroke='%23fbbf24' stroke-width='0.7'/%3E%3Cline x1='35' y1='13' x2='13' y2='35' stroke='%23fbbf24' stroke-width='0.8'/%3E%3Cline x1='30' y1='8' x2='8' y2='30' stroke='%23fbbf24' stroke-width='0.7'/%3E%3C/svg%3E");
-        }
-
-        /* 6B. Idul Adha: Motif Bintang Arabesque & Lengkung Mihrab Emas */
-        [data-theme="iduladha"] .glass-panel::before {
-            opacity: 0.28;
-            background-size: 68px 68px;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cpolygon points='34,5 42,20 57,13 50,28 65,34 50,40 57,55 42,48 34,63 26,48 11,55 18,40 3,34 18,28 11,13 26,20' fill='none' stroke='%23fcd34d' stroke-width='0.95'/%3E%3Ccircle cx='34' cy='34' r='14' fill='none' stroke='%23fbbf24' stroke-width='0.7'/%3E%3C/svg%3E");
         }
 
         .active-prayer-card {
@@ -562,6 +710,7 @@
         #settings-panel input[type="text"],
         #settings-panel input[type="number"],
         #settings-panel input[type="date"],
+        #settings-panel input[type="datetime-local"],
         #settings-panel select,
         #settings-panel textarea {
             background: rgba(15, 23, 42, 0.35);
@@ -572,11 +721,13 @@
         [data-theme="light"] #settings-panel input[type="text"],
         [data-theme="light"] #settings-panel input[type="number"],
         [data-theme="light"] #settings-panel input[type="date"],
+        [data-theme="light"] #settings-panel input[type="datetime-local"],
         [data-theme="light"] #settings-panel select,
         [data-theme="light"] #settings-panel textarea,
         [data-theme="haramain"] #settings-panel input[type="text"],
         [data-theme="haramain"] #settings-panel input[type="number"],
         [data-theme="haramain"] #settings-panel input[type="date"],
+        [data-theme="haramain"] #settings-panel input[type="datetime-local"],
         [data-theme="haramain"] #settings-panel select,
         [data-theme="haramain"] #settings-panel textarea,
         [data-theme="quba"] #settings-panel input[type="text"],
@@ -587,9 +738,39 @@
             background: #f8fafc;
             color: #0f172a;
         }
+
+        /* V4.1: ensure selected date/time values remain readable in Smart TV browsers */
+        #settings-panel input[type="datetime-local"] {
+            min-height: 2.5rem;
+            width: 100%;
+            opacity: 1;
+            -webkit-text-fill-color: currentColor;
+        }
+        #settings-panel input[type="datetime-local"]::-webkit-datetime-edit,
+        #settings-panel input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper,
+        #settings-panel input[type="datetime-local"]::-webkit-datetime-edit-text,
+        #settings-panel input[type="datetime-local"]::-webkit-datetime-edit-month-field,
+        #settings-panel input[type="datetime-local"]::-webkit-datetime-edit-day-field,
+        #settings-panel input[type="datetime-local"]::-webkit-datetime-edit-year-field,
+        #settings-panel input[type="datetime-local"]::-webkit-datetime-edit-hour-field,
+        #settings-panel input[type="datetime-local"]::-webkit-datetime-edit-minute-field {
+            color: inherit;
+        }
+        #settings-panel input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            opacity: .9;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body class="tv-viewport islamic-pattern min-h-screen flex flex-col justify-between select-none">
+    <div id="v2-network-notice" role="status" aria-live="polite">Koneksi internet terputus. Informasi tersimpan tetap ditampilkan.</div>
+    <div id="priority-announcement-overlay" class="hidden fixed inset-0 z-30 items-center justify-center p-6 text-center" style="background:rgba(2,6,23,.96);">
+        <div class="max-w-5xl w-full mx-auto rounded-3xl border-2 p-8 sm:p-12 shadow-2xl" style="border-color:var(--accent-gold);background:linear-gradient(145deg,rgba(15,35,65,.98),rgba(2,6,23,.98));">
+            <div id="priority-announcement-label" class="inline-block rounded-full px-5 py-2 mb-6 text-sm sm:text-lg font-black tracking-widest uppercase" style="background:var(--accent-gold);color:#111827;">PENGUMUMAN</div>
+            <div id="priority-announcement-message" class="text-2xl sm:text-4xl xl:text-5xl font-extrabold leading-snug text-white whitespace-pre-wrap break-words"></div>
+            <div class="mt-8 text-sm sm:text-lg font-semibold" style="color:#e5c878;">MOHON PERHATIAN JAMAAH</div>
+        </div>
+    </div>
 
     <div id="burnin-shift-wrapper" class="w-full flex-1 min-h-0 flex flex-col justify-between">
     <!-- ==================== DOCK KHUSUS VIDEO UPLOAD FULL-HEIGHT (SISI KIRI LAYAR) ==================== -->
@@ -612,7 +793,7 @@
 
     <!-- ==================== 1. HEADER IDENTITAS MASJID & JAM DIGITAL ==================== -->
     <header class="w-full px-3 sm:px-5 pt-2 sm:pt-2.5 pb-1 shrink-0">
-        <div class="glass-panel rounded-2xl px-4 sm:px-5 py-2 sm:py-2.5 flex flex-col md:flex-row items-center justify-between gap-2.5 shadow-lg">
+        <div class="glass-panel slide-wood-card rounded-2xl px-4 sm:px-5 py-2 sm:py-2.5 flex flex-col md:flex-row items-center justify-between gap-2.5 shadow-lg">
             <div class="flex items-center gap-3.5 w-full md:w-auto min-w-0">
                 <div id="mosque-logo-box" class="w-14 h-14 sm:w-16 sm:h-16 xl:w-[4.5rem] xl:h-[4.5rem] rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
                     <img id="mosque-logo-img" src="" alt="Logo Masjid" class="hidden w-full h-full object-cover">
@@ -621,31 +802,9 @@
                     </svg>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <h1 id="header-mosque-name" class="text-base sm:text-xl xl:text-2xl font-extrabold tracking-tight leading-tight truncate">
-                            MASJID RAYA AL-IKHLAS
-                        </h1>
-                        <!-- Ornamen Gantung Bulan Bintang & Ketupat di Header Atas (Tema Idul Fitri & Idul Adha) -->
-                        <div class="eid-only-decor items-center gap-1.5 shrink-0">
-                            <svg class="w-7 h-7 sm:w-8 sm:h-8 eid-swing text-yellow-300 drop-shadow" viewBox="0 0 36 36" fill="none">
-                                <line x1="18" y1="0" x2="18" y2="6" stroke="#fde047" stroke-width="1.5"/>
-                                <path d="M22 7a11 11 0 1 0 7 18.5A9 9 0 1 1 22 7z" fill="#fde047"/>
-                                <polygon points="26,11 27.2,13.5 30,13.8 27.9,15.6 28.5,18.3 26,16.9 23.5,18.3 24.1,15.6 22,13.8 24.8,13.5" fill="#fef08a"/>
-                            </svg>
-                            <svg class="eid-fitri-only w-7 h-7 sm:w-8 sm:h-8 eid-swing-delay drop-shadow" viewBox="0 0 36 36" fill="none">
-                                <line x1="18" y1="0" x2="18" y2="5" stroke="#fde047" stroke-width="1.5"/>
-                                <polygon points="18,5 31,18 18,31 5,18" fill="#10b981" stroke="#fde047" stroke-width="1.8"/>
-                                <line x1="11.5" y1="11.5" x2="24.5" y2="24.5" stroke="#fde047" stroke-width="1.3"/>
-                                <line x1="24.5" y1="11.5" x2="11.5" y2="24.5" stroke="#fde047" stroke-width="1.3"/>
-                                <path d="M14 31 L11 35 M22 31 L25 35" stroke="#fde047" stroke-width="1.5" stroke-linecap="round"/>
-                            </svg>
-                            <svg class="eid-adha-only w-7 h-7 sm:w-8 sm:h-8 eid-swing-delay drop-shadow" viewBox="0 0 36 36" fill="none">
-                                <line x1="18" y1="0" x2="18" y2="5" stroke="#fcd34d" stroke-width="1.5"/>
-                                <path d="M10 18 C10 11, 18 6, 18 6 C18 6, 26 11, 26 18 L28 20 L28 29 L8 29 L8 20 Z" fill="#b45309" stroke="#fcd34d" stroke-width="1.6"/>
-                                <rect x="15" y="21" width="6" height="8" rx="3" fill="#fef08a"/>
-                            </svg>
-                        </div>
-                    </div>
+                    <h1 id="header-mosque-name" class="text-base sm:text-xl xl:text-2xl font-extrabold tracking-tight leading-tight truncate">
+                        MASJID RAYA AL-IKHLAS
+                    </h1>
                     <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-xs sm:text-sm text-[var(--text-secondary)]">
                         <span id="header-mosque-address" class="truncate max-w-full sm:max-w-md xl:max-w-xl">Jl. Raya Merdeka No. 10, Jakarta Pusat</span>
                         <span class="hidden sm:inline opacity-40">•</span>
@@ -704,38 +863,24 @@
                     </h2>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button id="btn-prev-slide" type="button" title="Slide Sebelumnya" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 transition cursor-pointer">
-                        <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    <button id="btn-prev-slide" type="button" title="Slide Sebelumnya" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                     </button>
                     <div id="slide-dots" class="flex items-center gap-1.5 px-1"></div>
-                    <button id="btn-next-slide" type="button" title="Slide Berikutnya" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 transition cursor-pointer">
-                        <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    <button id="btn-next-slide" type="button" title="Slide Berikutnya" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                     </button>
                 </div>
             </div>
 
-            <!-- Ornamen Banner Hari Raya (Muncul Otomatis pada Tema Idul Fitri & Idul Adha) -->
-            <div class="eid-only-decor items-center justify-between gap-3 px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500/25 via-yellow-400/20 to-amber-500/25 border border-amber-300/50 shadow-md shrink-0 relative overflow-hidden">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <svg class="w-7 h-7 sm:w-8 sm:h-8 eid-swing text-yellow-300 drop-shadow" viewBox="0 0 36 36" fill="none">
-                            <line x1="18" y1="0" x2="18" y2="6" stroke="#fde047" stroke-width="1.5"/>
-                            <path d="M22 7a11 11 0 1 0 7 18.5A9 9 0 1 1 22 7z" fill="#fde047"/>
-                            <polygon points="26,11 27.2,13.5 30,13.8 27.9,15.6 28.5,18.3 26,16.9 23.5,18.3 24.1,15.6 22,13.8 24.8,13.5" fill="#fef08a"/>
-                        </svg>
-                        <svg class="eid-fitri-only w-7 h-7 sm:w-8 sm:h-8 eid-swing-delay drop-shadow" viewBox="0 0 36 36" fill="none">
-                            <line x1="18" y1="0" x2="18" y2="5" stroke="#fde047" stroke-width="1.5"/>
-                            <polygon points="18,5 31,18 18,31 5,18" fill="#10b981" stroke="#fde047" stroke-width="1.8"/>
-                            <line x1="11.5" y1="11.5" x2="24.5" y2="24.5" stroke="#fde047" stroke-width="1.3"/>
-                            <line x1="24.5" y1="11.5" x2="11.5" y2="24.5" stroke="#fde047" stroke-width="1.3"/>
-                            <path d="M14 31 L11 35 M22 31 L25 35" stroke="#fde047" stroke-width="1.5" stroke-linecap="round"/>
-                        </svg>
-                    </div>
+            <div class="eid-only-decor items-center justify-between gap-3 px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500/25 via-yellow-400/20 to-amber-500/25 border border-amber-300/50 shadow-md shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="text-lg sm:text-xl shrink-0">🌙</span>
                     <div class="min-w-0">
-                        <div class="eid-fitri-only text-xs sm:text-sm font-black uppercase tracking-wider text-amber-200 truncate">
+                        <div class="eid-fitri-only text-xs sm:text-sm font-black uppercase tracking-wider text-amber-200 whitespace-normal leading-snug">
                             SELAMAT HARI RAYA IDUL FITRI • MOHON MAAF LAHIR &amp; BATIN
                         </div>
-                        <div class="eid-adha-only text-xs sm:text-sm font-black uppercase tracking-wider text-amber-200 truncate">
+                        <div class="eid-adha-only text-xs sm:text-sm font-black uppercase tracking-wider text-amber-200 whitespace-normal leading-snug">
                             SELAMAT HARI RAYA IDUL ADHA • SEMOGA IBADAH QURBAN DITERIMA ALLAH SWT
                         </div>
                     </div>
@@ -747,7 +892,7 @@
 
             <div class="flex-1 min-h-[200px] md:min-h-0 relative flex items-center justify-center overflow-visible md:overflow-hidden">
                 <!-- SLIDE TYPE A: AYAT AL-QUR'AN & HADITS SHAHIH -->
-                <div id="slide-hadith-view" class="w-full h-full flex flex-col items-center justify-center text-center px-3 sm:px-6 overflow-visible md:overflow-hidden py-1 gap-3 sm:gap-4">
+                <div id="slide-hadith-view" class="slide-wood-card w-full h-full rounded-2xl border border-white/15 bg-white/5 flex flex-col items-center justify-center text-center px-3 sm:px-6 overflow-visible md:overflow-hidden py-2 sm:py-3 gap-3 sm:gap-4">
                     <p id="hadith-arabic" class="arabic-hadith-text text-3xl sm:text-4xl xl:text-[3.15rem] 2xl:text-[3.65rem] text-[var(--accent-gold)] py-1 px-2 w-full max-w-[98%] mx-auto break-words">
                         إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا
                     </p>
@@ -788,7 +933,7 @@
                 <!-- SLIDE TYPE D: LAPORAN KEUANGAN -->
                 <div id="slide-finance-view" class="hidden w-full h-full flex flex-col justify-center overflow-hidden">
                     <div class="w-full h-full grid grid-cols-1 grid-rows-3 gap-2 sm:gap-3">
-                        <div class="px-3.5 sm:px-7 py-2 sm:py-3 rounded-2xl bg-gradient-to-r from-emerald-500/20 to-emerald-500/5 border border-emerald-400/35 flex items-center justify-between gap-3 shadow-md min-h-0 overflow-hidden">
+                        <div class="px-3.5 sm:px-7 py-2 sm:py-3 rounded-2xl slide-wood-card bg-gradient-to-r from-emerald-500/20 to-emerald-500/5 border border-emerald-400/35 flex items-center justify-between gap-3 shadow-md min-h-0 overflow-hidden">
                             <div class="flex items-center gap-2.5 sm:gap-5 min-w-0 flex-1">
                                 <div class="w-10 h-10 sm:w-14 sm:h-14 xl:w-16 xl:h-16 rounded-xl sm:rounded-2xl bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
                                     <svg class="w-5 h-5 sm:w-7 sm:h-7 xl:w-8 xl:h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -799,14 +944,14 @@
                                     <span class="self-start sm:self-auto px-2.5 sm:px-5 py-0.5 sm:py-2 rounded-full bg-emerald-500/25 text-[10px] sm:text-lg xl:text-2xl font-black uppercase tracking-wider text-emerald-300 whitespace-nowrap">
                                         Pemasukan Kas
                                     </span>
-                                    <div id="finance-income" class="font-mono-clock text-xl sm:text-4xl xl:text-[3.1rem] 2xl:text-[3.5rem] font-black text-emerald-400 whitespace-nowrap tracking-tight truncate">
+                                    <div id="finance-income" class="font-mono-clock text-lg sm:text-4xl xl:text-[2.95rem] 2xl:text-[3.25rem] font-black text-emerald-400 whitespace-nowrap tracking-normal shrink-0 px-1">
                                         Rp 0
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="px-3.5 sm:px-7 py-2 sm:py-3 rounded-2xl bg-gradient-to-r from-rose-500/20 to-rose-500/5 border border-rose-400/35 flex items-center justify-between gap-3 shadow-md min-h-0 overflow-hidden">
+                        <div class="px-3.5 sm:px-7 py-2 sm:py-3 rounded-2xl slide-wood-card bg-gradient-to-r from-rose-500/20 to-rose-500/5 border border-rose-400/35 flex items-center justify-between gap-3 shadow-md min-h-0 overflow-hidden">
                             <div class="flex items-center gap-2.5 sm:gap-5 min-w-0 flex-1">
                                 <div class="w-10 h-10 sm:w-14 sm:h-14 xl:w-16 xl:h-16 rounded-xl sm:rounded-2xl bg-rose-500/25 border border-rose-400/40 flex items-center justify-center text-rose-300 shrink-0">
                                     <svg class="w-5 h-5 sm:w-7 sm:h-7 xl:w-8 xl:h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -817,14 +962,14 @@
                                     <span class="self-start sm:self-auto px-2.5 sm:px-5 py-0.5 sm:py-2 rounded-full bg-rose-500/25 text-[10px] sm:text-lg xl:text-2xl font-black uppercase tracking-wider text-rose-300 whitespace-nowrap">
                                         Pengeluaran Kas
                                     </span>
-                                    <div id="finance-expense" class="font-mono-clock text-xl sm:text-4xl xl:text-[3.1rem] 2xl:text-[3.5rem] font-black text-rose-400 whitespace-nowrap tracking-tight truncate">
+                                    <div id="finance-expense" class="font-mono-clock text-lg sm:text-4xl xl:text-[2.95rem] 2xl:text-[3.25rem] font-black text-rose-400 whitespace-nowrap tracking-normal shrink-0 px-1">
                                         Rp 0
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="px-3.5 sm:px-7 py-2 sm:py-3 rounded-2xl bg-gradient-to-r from-amber-500/25 to-amber-500/10 border-2 border-[var(--border-strong)] flex items-center justify-between gap-3 shadow-lg min-h-0 overflow-hidden">
+                        <div class="px-3.5 sm:px-7 py-2 sm:py-3 rounded-2xl slide-wood-card bg-gradient-to-r from-amber-500/25 to-amber-500/10 border-2 border-[var(--border-strong)] flex items-center justify-between gap-3 shadow-lg min-h-0 overflow-hidden">
                             <div class="flex items-center gap-2.5 sm:gap-5 min-w-0 flex-1">
                                 <div class="w-10 h-10 sm:w-14 sm:h-14 xl:w-16 xl:h-16 rounded-xl sm:rounded-2xl bg-amber-400/25 border border-amber-400/50 flex items-center justify-center text-[var(--accent-gold)] shrink-0">
                                     <svg class="w-5 h-5 sm:w-7 sm:h-7 xl:w-8 xl:h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -835,7 +980,7 @@
                                     <span class="self-start sm:self-auto px-2.5 sm:px-5 py-0.5 sm:py-2 rounded-full bg-[var(--accent-gold)] text-slate-950 text-[10px] sm:text-lg xl:text-2xl font-black uppercase tracking-wider whitespace-nowrap">
                                         Saldo Akhir Kas
                                     </span>
-                                    <div id="finance-balance" class="font-mono-clock text-xl sm:text-4xl xl:text-[3.1rem] 2xl:text-[3.5rem] font-black text-[var(--accent-gold)] whitespace-nowrap tracking-tight truncate">
+                                    <div id="finance-balance" class="font-mono-clock text-lg sm:text-4xl xl:text-[2.95rem] 2xl:text-[3.25rem] font-black text-[var(--accent-gold)] whitespace-nowrap tracking-normal shrink-0 px-1">
                                         Rp 0
                                     </div>
                                 </div>
@@ -847,7 +992,7 @@
                 <!-- SLIDE TYPE E1: PETUGAS SHOLAT JUMAT -->
                 <div id="slide-jumat-view" class="hidden w-full h-full flex flex-col justify-center overflow-hidden">
                     <div class="w-full h-full grid grid-cols-1 grid-rows-3 gap-2 sm:gap-3">
-                        <div class="px-3.5 sm:px-7 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-amber-500/25 to-[var(--surface-highlight)] border-2 border-[var(--border-strong)] flex items-center gap-3 sm:gap-4 shadow-lg min-h-0">
+                        <div class="px-3.5 sm:px-7 py-2 sm:py-2.5 rounded-2xl slide-wood-card bg-gradient-to-r from-amber-500/25 to-[var(--surface-highlight)] border-2 border-[var(--border-strong)] flex items-center gap-3 sm:gap-4 shadow-lg min-h-0">
                             <div class="w-10 h-10 sm:w-14 sm:h-14 xl:w-16 xl:h-16 rounded-xl sm:rounded-2xl bg-amber-400/25 border border-amber-400/50 flex items-center justify-center text-[var(--accent-gold)] shrink-0">
                                 <svg class="w-5 h-5 sm:w-7 sm:h-7 xl:w-8 xl:h-8" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8l-1 10H9L8 10zm2-4a2 2 0 114 0v4h-4V6zm-4 14h12"/>
@@ -858,17 +1003,17 @@
                                     Khatib Jumat
                                 </span>
                                 <div class="min-w-0 text-left sm:text-right flex-1 overflow-visible">
-                                    <div id="jumat-khatib" class="text-sm sm:text-2xl xl:text-[2.05rem] 2xl:text-[2.35rem] font-black text-[var(--text-primary)] leading-tight truncate">
+                                    <div id="jumat-khatib" class="text-sm sm:text-xl xl:text-[1.8rem] 2xl:text-[2.05rem] font-black text-[var(--text-primary)] leading-tight whitespace-normal break-words line-clamp-2">
                                         -
                                     </div>
-                                    <div id="jumat-khutbah-theme-wrap" class="text-[11px] sm:text-lg xl:text-xl font-extrabold text-[var(--accent-gold)] leading-tight truncate mt-0.5">
+                                    <div id="jumat-khutbah-theme-wrap" class="text-[11px] sm:text-base xl:text-lg font-extrabold text-[var(--accent-gold)] leading-tight whitespace-normal break-words line-clamp-2 mt-0.5">
                                         Tema: <span id="jumat-khutbah-theme" class="font-bold text-[var(--text-secondary)]">Menjaga Ukhuwah &amp; Istiqomah dalam Ibadah</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="px-3.5 sm:px-7 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500/20 to-[var(--surface-highlight)] border border-emerald-400/40 flex items-center gap-3 sm:gap-4 shadow-md min-h-0">
+                        <div class="px-3.5 sm:px-7 py-2 sm:py-2.5 rounded-2xl slide-wood-card bg-gradient-to-r from-emerald-500/20 to-[var(--surface-highlight)] border border-emerald-400/40 flex items-center gap-3 sm:gap-4 shadow-md min-h-0">
                             <div class="w-10 h-10 sm:w-14 sm:h-14 xl:w-16 xl:h-16 rounded-xl sm:rounded-2xl bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
                                 <svg class="w-5 h-5 sm:w-7 sm:h-7 xl:w-8 xl:h-8" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
@@ -884,7 +1029,7 @@
                             </div>
                         </div>
 
-                        <div class="px-3.5 sm:px-7 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-sky-500/20 to-[var(--surface-highlight)] border border-sky-400/40 flex items-center gap-3 sm:gap-4 shadow-md min-h-0">
+                        <div class="px-3.5 sm:px-7 py-2 sm:py-2.5 rounded-2xl slide-wood-card bg-gradient-to-r from-sky-500/20 to-[var(--surface-highlight)] border border-sky-400/40 flex items-center gap-3 sm:gap-4 shadow-md min-h-0">
                             <div class="w-10 h-10 sm:w-14 sm:h-14 xl:w-16 xl:h-16 rounded-xl sm:rounded-2xl bg-sky-500/25 border border-sky-400/40 flex items-center justify-center text-sky-300 shrink-0">
                                 <svg class="w-5 h-5 sm:w-7 sm:h-7 xl:w-8 xl:h-8" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3zm7 10a7 7 0 01-14 0m7 7v4m-4 0h8"/>
@@ -903,8 +1048,8 @@
                 </div>
 
                 <!-- SLIDE TYPE E2: KAJIAN RUTIN 4 HARI -->
-                <div id="slide-kajian-view" class="hidden w-full h-full flex flex-col justify-center overflow-hidden">
-                    <div id="kajian-grid-container" class="w-full h-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 items-stretch min-h-0"></div>
+                <div id="slide-kajian-view" class="hidden slide-wood-card rounded-2xl border border-white/10 bg-white/5 p-2 sm:p-2.5 w-full h-full flex flex-col justify-center overflow-hidden">
+                    <div id="kajian-grid-container" class="slide-wood-card rounded-xl w-full h-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 items-stretch min-h-0"></div>
                 </div>
 
                 <!-- SLIDE TYPE F: PUASA SUNNAH -->
@@ -1078,6 +1223,24 @@
 
     <!-- ==================== 6. TOAST NOTIFIKASI HALUS ==================== -->
     <div id="toast-container" class="fixed bottom-14 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== V6. LOGIN ADMIN FIREBASE ==================== -->
+    <div id="firebase-login-modal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <form id="firebase-login-form" class="w-full max-w-sm rounded-3xl glass-panel border-2 border-[var(--border-strong)] p-6 shadow-2xl space-y-4">
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-[var(--accent-gold)] text-2xl">🔐</div>
+                <h3 class="text-lg font-extrabold mt-3 text-[var(--text-primary)]">Login Admin DKM</h3>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Gunakan akun Admin Firebase untuk mengelola layar informasi masjid.</p>
+            </div>
+            <label class="block text-xs font-bold">Email Admin<input id="firebase-admin-email" type="email" autocomplete="username" required class="mt-1 w-full px-3.5 py-3 rounded-xl border bg-black/20 text-sm" placeholder="Email admin"></label>
+            <label class="block text-xs font-bold">Password<input id="firebase-admin-password" type="password" autocomplete="current-password" required class="mt-1 w-full px-3.5 py-3 rounded-xl border bg-black/20 text-sm" placeholder="Password Firebase"></label>
+            <p id="firebase-login-error" class="hidden text-xs font-bold text-rose-400"></p>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="btn-cancel-firebase-login" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Batal</button>
+                <button id="btn-submit-firebase-login" type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 text-slate-950 text-xs font-black">Login Admin</button>
+            </div>
+        </form>
+    </div>
 
     <!-- ==================== 6B. MODAL INPUT PIN KEAMANAN ADMIN ==================== -->
     <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
@@ -1401,16 +1564,17 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <div class="font-bold text-sm dkm-accent">Galeri Video Pengumuman / Dokumentasi Masjid (MP4 / WebM)</div>
-                                <p class="text-xs dkm-muted">Durasi tayang otomatis mengikuti durasi asli video hingga selesai.</p>
+                                <p class="text-xs dkm-muted">Video upload maksimal 500 MB dan tersimpan di perangkat Admin. Video lebih dari 500 MB gunakan URL MP4/WebM langsung. Backup offline menyertakan video lokal hingga 100 MB per file; file yang lebih besar perlu disalin manual ke perangkat TV. URL eksternal memerlukan internet.</p>
                             </div>
                             <div class="flex items-center gap-3">
                                 <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer">
                                     <input id="input-videos-enabled" type="checkbox" class="w-4 h-4 accent-amber-400"> Tampilkan
                                 </label>
                                 <label class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">
-                                    + Upload Video
+                                    + Upload Video (maks. 500 MB)
                                     <input id="input-video-upload" type="file" accept="video/mp4,video/webm,video/ogg,video/*" class="hidden">
                                 </label>
+                                <button type="button" id="btn-add-external-video" class="px-3.5 py-2 rounded-xl border border-amber-400/50 text-amber-300 text-xs font-extrabold">+ URL Video >500 MB</button>
                             </div>
                         </div>
                         <div id="video-admin-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -1519,7 +1683,7 @@
                             </span>
                         </div>
                         <p class="text-xs dkm-muted">
-                            Setiap kali kamu menekan <strong>Simpan &amp; Terapkan</strong> di Dashboard Admin ini (dari HP maupun laptop), seluruh layar TV Masjid yang membuka link web ini akan <strong>otomatis berubah seketika</strong>.
+                            Setelah Admin login dan menekan <strong>Simpan &amp; Terapkan</strong>, konfigurasi tersimpan di Firebase dan layar TV yang online akan menerima perubahan secara otomatis. Media video berukuran besar tetap perlu dikelola melalui file/penyimpanan lokal.
                         </p>
                         <div class="flex flex-wrap items-center gap-2 pt-1">
                             <button id="btn-toggle-kiosk-mode" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
@@ -1531,6 +1695,7 @@
                             <button id="btn-export-json" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">
                                 Backup Konfigurasi (.json)
                             </button>
+                            <button id="btn-admin-logout" type="button" class="px-4 py-2 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-300 text-xs font-bold cursor-pointer">Logout Admin</button>
                             <label class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">
                                 Restore Konfigurasi
                                 <input id="input-import-json" type="file" accept=".json" class="hidden">
@@ -1541,8 +1706,8 @@
                         </p>
                         <div class="pt-2 border-t border-white/10 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                             <div class="sm:col-span-7">
-                                <label for="input-admin-pin" class="block text-xs font-bold dkm-accent">PIN Keamanan Akses Admin (Saat Mode Layar TV Bersih)</label>
-                                <p class="text-[11px] dkm-muted">Diminta saat jam digital diketuk 5x. Standar awal: <strong>1234</strong> (kosongkan jika tanpa PIN).</p>
+                                <label for="input-admin-pin" class="block text-xs font-bold dkm-accent">PIN Lama (tidak lagi digunakan untuk login)</label>
+                                <p class="text-[11px] dkm-muted">Akses Admin sekarang menggunakan email dan password Firebase. PIN lama hanya dipertahankan untuk kompatibilitas backup konfigurasi.</p>
                             </div>
                             <div class="sm:col-span-5">
                                 <input id="input-admin-pin" type="text" inputmode="numeric" maxlength="8" placeholder="Contoh: 1234" class="w-full px-3.5 py-2 rounded-xl border text-sm font-mono-clock font-bold tracking-widest">
@@ -1576,6 +1741,21 @@
                             <input id="input-ticker-speed" type="number" min="30" max="200" value="75" class="w-24 px-2.5 py-1.5 rounded-lg border text-xs font-bold">
                         </div>
                     </div>
+
+                    <div class="dkm-sub-box p-4 rounded-2xl border space-y-3">
+                        <div class="font-bold text-sm dkm-accent">Pengumuman Prioritas (V4)</div>
+                        <p class="text-xs dkm-muted">Pengumuman akan mengambil alih slide biasa sesuai jadwal. Tidak akan menimpa tampilan adzan, iqomah, atau khusyuk.</p>
+                        <label class="flex items-center gap-2 text-xs font-bold"><input id="input-priority-enabled" type="checkbox" class="w-4 h-4 accent-amber-400"> Aktifkan pengumuman prioritas</label>
+                        <label class="block text-xs font-bold">Isi pengumuman<textarea id="input-priority-text" rows="3" maxlength="500" placeholder="Contoh: Kajian ba’da Maghrib dipindahkan ke ruang utama masjid." class="mt-1 w-full px-3 py-2 rounded-lg border text-sm"></textarea></label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <label class="block text-xs font-bold">Tingkat prioritas<select id="input-priority-level" class="mt-1 w-full px-2 py-2 rounded-lg border text-xs"><option value="normal">Biasa</option><option value="important">Penting</option><option value="urgent">Sangat penting</option></select></label>
+                            <label class="block text-xs font-bold">Durasi tampil (detik)<input id="input-priority-duration" type="number" min="5" max="300" value="20" class="mt-1 w-full px-2 py-2 rounded-lg border text-xs"></label>
+                            <label class="block text-xs font-bold">Mulai ditampilkan<input id="input-priority-start" type="datetime-local" class="mt-1 w-full px-2 py-2 rounded-lg border text-xs"></label>
+                            <label class="block text-xs font-bold">Berhenti ditampilkan<input id="input-priority-end" type="datetime-local" class="mt-1 w-full px-2 py-2 rounded-lg border text-xs"></label>
+                            <label class="block text-xs font-bold">Pola tayang<select id="input-priority-repeat" class="mt-1 w-full px-2 py-2 rounded-lg border text-xs"><option value="once">Satu kali</option><option value="repeat">Berulang</option></select></label>
+                            <label class="block text-xs font-bold">Jeda pengulangan (menit)<input id="input-priority-interval" type="number" min="1" max="1440" value="30" class="mt-1 w-full px-2 py-2 rounded-lg border text-xs"></label>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -1596,119 +1776,163 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
+        const firebaseConfig = {
+            apiKey: "AIzaSyDdGP5tRg6i0J-MaojHgSnMRZHu01kIibw",
+            authDomain: "at-taqwa-gso-tv.firebaseapp.com",
+            projectId: "at-taqwa-gso-tv",
+            storageBucket: "at-taqwa-gso-tv.firebasestorage.app",
+            messagingSenderId: "909371712548",
+            appId: "1:909371712548:web:324ef8a47f69b21fa7a4b1"
+        };
         const CloudSyncService = {
-            db: null,
-            user: null,
-            appId: typeof __app_id !== "undefined" ? __app_id : "masjid-tv-web-live",
-            isApplyingRemote: false,
-            lastUpdatedAt: 0,
-
+            app: null, auth: null, db: null, user: null, isAdmin: false, unsubscribe: null,
+            isApplyingRemote: false, lastUpdatedAt: 0, pendingRemoteConfig: null,
+            docRef: null,
             updateStatusUI(connected, labelText) {
-                const adminBadge = document.getElementById("admin-sync-badge");
-                if (adminBadge) {
-                    adminBadge.textContent = connected
-                        ? "Cloud Real-Time Sync Aktif"
-                        : (labelText || "Mode Penyimpanan Lokal");
-                }
+                const dot = document.getElementById("cloud-sync-dot");
+                const text = document.getElementById("cloud-sync-text");
+                const badge = document.getElementById("admin-sync-badge");
+                if (dot) dot.className = connected ? "w-2 h-2 rounded-full bg-emerald-400 animate-pulse" : "w-2 h-2 rounded-full bg-amber-400";
+                if (text) text.textContent = labelText || (connected ? "Live Sync" : "Mode Lokal");
+                if (badge) badge.textContent = connected ? (this.user?.email ? "Cloud Aktif • Admin Login" : "Live TV • Cloud Terhubung") : "Offline / menunggu koneksi";
             },
-
             async init() {
                 try {
-                    if (typeof __firebase_config === "undefined" || !__firebase_config) {
-                        this.updateStatusUI(false, "Mode Penyimpanan Lokal");
-                        return;
-                    }
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    const auth = getAuth(app);
-                    this.db = getFirestore(app);
-
-                    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                        this.user = cred.user;
-                    } else {
-                        const cred = await signInAnonymously(auth);
-                        this.user = cred.user;
-                    }
-
-                    if (!this.user) return;
-                    this.updateStatusUI(true);
-                    this.subscribeRealtime();
+                    this.app = initializeApp(firebaseConfig);
+                    this.auth = getAuth(this.app);
+                    this.db = getFirestore(this.app);
+                    this.docRef = doc(this.db, "masjid_tv_state", "main_display");
+                    await setPersistence(this.auth, browserLocalPersistence);
+                    onAuthStateChanged(this.auth, async user => {
+                        this.user = user;
+                        this.isAdmin = false;
+                        if (user) {
+                            try {
+                                const adminSnap = await getDoc(doc(this.db, "app_admins", user.uid));
+                                this.isAdmin = adminSnap.exists() && adminSnap.data()?.role === "admin" && adminSnap.data()?.active === true;
+                                if (!this.isAdmin) {
+                                    await signOut(this.auth);
+                                    this.user = null;
+                                }
+                            } catch (err) {
+                                console.warn("Gagal memeriksa role Admin:", err);
+                                this.isAdmin = false;
+                            }
+                        }
+                        this.subscribeRealtime();
+                        this.updateStatusUI(true, navigator.onLine ? "Live Sync" : "Offline");
+                    });
+                    this.subscribeRealtime(); // TV dapat membaca tanpa login sesuai Firestore Rules.
+                    this.updateStatusUI(true, "Menghubungkan Cloud...");
                 } catch (err) {
-                    console.warn("CloudSync fallback ke lokal:", err);
-                    this.updateStatusUI(false, "Mode Penyimpanan Lokal");
+                    console.error("Firebase gagal diinisialisasi:", err);
+                    this.updateStatusUI(false, "Mode Lokal • Firebase gagal");
                 }
             },
-
+            async login(email, password) {
+                if (!this.auth) throw new Error("Layanan Firebase belum siap. Periksa koneksi internet.");
+                const normalized = String(email || "").trim().toLowerCase();
+                const credential = await signInWithEmailAndPassword(this.auth, normalized, password);
+                this.user = credential.user;
+                try {
+                    const adminSnap = await getDoc(doc(this.db, "app_admins", credential.user.uid));
+                    const adminData = adminSnap.exists() ? adminSnap.data() : null;
+                    if (!adminData || adminData.role !== "admin" || adminData.active !== true) {
+                        await signOut(this.auth);
+                        this.user = null;
+                        this.isAdmin = false;
+                        throw new Error("Akun berhasil login, tetapi belum terdaftar sebagai Admin aktif.");
+                    }
+                    this.isAdmin = true;
+                    return credential.user;
+                } catch (err) {
+                    if (err?.message !== "Akun berhasil login, tetapi belum terdaftar sebagai Admin aktif.") {
+                        await signOut(this.auth).catch(() => {});
+                        this.user = null;
+                        this.isAdmin = false;
+                    }
+                    throw err;
+                }
+            },
+            async logout() {
+                if (this.auth) await signOut(this.auth);
+                this.user = null;
+                this.isAdmin = false;
+                this.updateStatusUI(true, "Live TV • Admin logout");
+            },
             subscribeRealtime() {
-                if (!this.db || !this.user) return;
-                const docRef = doc(this.db, "artifacts", this.appId, "public", "data", "masjid_tv_state", "main_display");
-                onSnapshot(docRef, (snap) => {
+                if (!this.docRef || this.unsubscribe) return;
+                this.unsubscribe = onSnapshot(this.docRef, snap => {
                     if (!snap.exists()) return;
                     const data = snap.data();
-                    if (!data || !data.configJson) return;
+                    if (!data?.configJson) return;
                     const remoteTs = Number(data.updatedAt) || 0;
-                    if (remoteTs <= this.lastUpdatedAt) return;
-
-                    this.lastUpdatedAt = remoteTs;
-                    this.isApplyingRemote = true;
+                    if (remoteTs && remoteTs <= this.lastUpdatedAt) return;
+                    this.lastUpdatedAt = remoteTs || Date.now();
                     try {
-                        const parsedCfg = JSON.parse(data.configJson);
+                        const cfg = JSON.parse(data.configJson);
                         if (window.MasjidAppInstance) {
-                            window.MasjidAppInstance.applyRemoteConfig(parsedCfg);
-                        }
+                            this.isApplyingRemote = true;
+                            window.MasjidAppInstance.applyRemoteConfig(cfg);
+                            this.isApplyingRemote = false;
+                        } else this.pendingRemoteConfig = cfg;
+                        this.updateStatusUI(true, "Live Sync");
                     } catch (e) {
-                        console.error("Gagal menerapkan pembaruan real-time:", e);
-                    } finally {
                         this.isApplyingRemote = false;
+                        console.error("Gagal menerapkan konfigurasi cloud:", e);
                     }
-                }, (error) => {
-                    console.warn("Listener real-time terputus:", error);
-                    this.updateStatusUI(false, "Menyambung ulang...");
+                }, error => {
+                    console.warn("Firestore listener:", error);
+                    this.updateStatusUI(false, "Cloud terputus • lokal aktif");
                 });
             },
-
+            applyPendingConfig() {
+                if (!this.pendingRemoteConfig || !window.MasjidAppInstance) return;
+                const cfg = this.pendingRemoteConfig;
+                this.pendingRemoteConfig = null;
+                this.isApplyingRemote = true;
+                try { window.MasjidAppInstance.applyRemoteConfig(cfg); }
+                finally { this.isApplyingRemote = false; }
+            },
             async pushConfig(configObj) {
-                if (!this.db || !this.user || this.isApplyingRemote) return false;
+                if (!this.db || !this.user || !this.isAdmin || this.isApplyingRemote) {
+                    showToast("Login Admin Firebase diperlukan untuk menyimpan ke cloud.", "error");
+                    return false;
+                }
                 try {
                     const sanitized = JSON.parse(JSON.stringify(configObj));
-                    if (Array.isArray(sanitized.videos)) {
-                        sanitized.videos = sanitized.videos.map(v => {
-                            const copy = { ...v };
-                            delete copy.objectUrl;
-                            if (copy.dataUrl && copy.dataUrl.length > 450000) {
-                                delete copy.dataUrl;
-                            }
-                            return copy;
-                        });
-                    }
+                    if (Array.isArray(sanitized.videos)) sanitized.videos = sanitized.videos.map(v => {
+                        const copy = { ...v };
+                        delete copy.objectUrl;
+                        // Blob/data URL video tidak pernah disinkronkan ke Firestore.
+                        if (!copy.externalUrl) { delete copy.dataUrl; }
+                        return copy;
+                    });
                     const jsonStr = JSON.stringify(sanitized);
-                    if (jsonStr.length > 920000) {
-                        showToast("Ukuran media terlalu besar untuk sinkronisasi cloud otomatis, perkecil gambar/QR.", "error");
+                    if (jsonStr.length > 900000) {
+                        showToast("Data terlalu besar untuk Firestore. Kurangi ukuran gambar/QR atau media.", "error");
                         return false;
                     }
                     const nowTs = Date.now();
+                    await setDoc(this.docRef, { configJson: jsonStr, updatedAt: nowTs, updatedBy: this.user.uid });
                     this.lastUpdatedAt = nowTs;
-                    const docRef = doc(this.db, "artifacts", this.appId, "public", "data", "masjid_tv_state", "main_display");
-                    await setDoc(docRef, {
-                        configJson: jsonStr,
-                        updatedAt: nowTs,
-                        updatedBy: this.user.uid
-                    });
-                    this.updateStatusUI(true);
+                    this.updateStatusUI(true, "Tersinkron");
                     return true;
                 } catch (err) {
-                    console.error("Gagal mengirim konfigurasi ke cloud:", err);
+                    console.error("Gagal menyimpan ke Firestore:", err);
+                    const msg = err?.code === "permission-denied" ? "Akses ditolak Firestore. Pastikan Security Rules sudah sesuai dan di-Publish." : (err?.message || "Gagal menyimpan ke cloud.");
+                    showToast(msg, "error");
                     return false;
                 }
             }
         };
-
         window.CloudSyncService = CloudSyncService;
+        window.addEventListener("online", () => CloudSyncService.updateStatusUI(true, "Live Sync"));
+        window.addEventListener("offline", () => CloudSyncService.updateStatusUI(false, "Offline • lokal aktif"));
         CloudSyncService.init();
     </script>
 
@@ -1754,17 +1978,48 @@
             }
         ];
 
+        // Content Scheduler V3: rentang tayang lokal untuk poster dan video.
+        // Field kosong mempertahankan perilaku lama (selalu boleh tayang).
+        function isWithinMediaSchedule(item, now = new Date()) {
+            const startRaw = String(item?.startAt || "").trim();
+            const endRaw = String(item?.endAt || "").trim();
+            if (!startRaw && !endRaw) return true;
+            const start = startRaw ? new Date(startRaw).getTime() : NaN;
+            const end = endRaw ? new Date(endRaw).getTime() : NaN;
+            if (startRaw && !Number.isFinite(start)) return false;
+            if (endRaw && !Number.isFinite(end)) return false;
+            const current = now.getTime();
+            if (Number.isFinite(start) && current < start) return false;
+            if (Number.isFinite(end) && current > end) return false;
+            return true;
+        }
+
+        function mediaScheduleLabel(item) {
+            const start = String(item?.startAt || "").trim();
+            const end = String(item?.endAt || "").trim();
+            if (!start && !end) return "Selalu aktif (tanpa batas waktu)";
+            const fmt = value => {
+                if (!value) return "—";
+                const date = new Date(value);
+                return Number.isFinite(date.getTime()) ? date.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "Tanggal tidak valid";
+            };
+            const now = new Date();
+            if (start && Number.isFinite(new Date(start).getTime()) && now < new Date(start)) return `Mulai ${fmt(start)}`;
+            if (end && Number.isFinite(new Date(end).getTime()) && now > new Date(end)) return `Berakhir ${fmt(end)}`;
+            return `Aktif: ${fmt(start)} s.d. ${fmt(end)}`;
+        }
+
         const DEFAULT_CONFIG = {
-            mosqueName: "MASJID RAYA AL-IKHLAS",
-            mosqueAddress: "Jl. Raya Merdeka No. 10, Jakarta Pusat",
+            mosqueName: "MASJID AT-TAQWA GSO",
+            mosqueAddress: "Jl. M2, Bandara Internasional Soekarno-Hatta, Pajang, Kec. Benda, Kota Tangerang, Banten",
             adminPin: "1234",
             theme: "haramain",
             autoEidTheme: true,
             layout: "classic",
             tvScale: "auto",
             logoDataUrl: "",
-            cityId: "1301",
-            cityName: "KOTA JAKARTA",
+            cityId: "1108",
+            cityName: "KOTA TANGERANG",
             adjustments: { subuh: 0, dzuhur: 0, ashar: 0, maghrib: 0, isya: 0, hijri: 0 },
             iqomahMinutes: { subuh: 12, dzuhur: 10, ashar: 10, maghrib: 7, isya: 10 },
             showImsak: true,
@@ -1797,9 +2052,9 @@
                 badge: "Transparansi",
                 periodTitle: "",
                 updatedLabel: "Total Dana Kas Masjid Saat Ini",
-                income: 14750000,
-                expense: 4250000,
-                balance: 68500000
+                income: 0,
+                expense: 0,
+                balance: 0
             },
             kajian: {
                 enabled: true,
@@ -1808,24 +2063,19 @@
                 jumatTitle: "",
                 kajianBadge: "Kajian Rutin",
                 kajianTitle: "",
-                khatib: "Ust. Dr. H. Ahmad Muzakki, M.A.",
+                khatib: "",
                 khutbahTheme: "Menjaga Ukhuwah & Istiqomah dalam Ibadah",
-                imam: "Ust. Muhammad Al-Hafidz",
-                muadzin: "Sdr. Bilal Ramadhan",
-                weeklyList: [
-                    { active: true, day: "Senin • Ba'da Maghrib", topic: "Tafsir Juz 'Amma & Tadabbur", speaker: "Ust. Abdurrahman, Lc." },
-                    { active: true, day: "Selasa • Ba'da Maghrib", topic: "Fiqih Ibadah Praktis", speaker: "KH. Zainuddin Al-Bantani" },
-                    { active: true, day: "Rabu • Ba'da Subuh", topic: "Riyadhus Shalihin", speaker: "Ust. H. Salman Al-Farisi" },
-                    { active: true, day: "Kamis • Ba'da Maghrib", topic: "Sirah Nabawiyah & Akhlak", speaker: "Ust. Dr. Farhan Hakim" }
-                ]
+                imam: "",
+                muadzin: "",
+                weeklyList: []
             },
             ramadhan: {
                 enabled: false,
                 badge: "Info Ramadhan",
                 slideTitle: "",
-                imam: "Ust. Ahmad Fauzi, Lc.",
-                kultum: "KH. Abdullah Syafi'i",
-                bilal: "Sdr. Muhammad Rizki",
+                imam: "",
+                kultum: "",
+                bilal: "",
                 notes: "Buka puasa bersama jamaah tersedia di serambi masjid setiap hari menjelang adzan Maghrib."
             },
             stream: {
@@ -1840,6 +2090,7 @@
                 ]
             },
             tickerText: "Selamat datang di Masjid. Harap menonaktifkan atau mengheningkan nada dering ponsel selama berada di dalam masjid. • Mari makmurkan masjid dengan sholat berjamaah di awal waktu dan menyisihkan infaq terbaik.",
+            priorityAnnouncement: { enabled: false, text: "", level: "normal", durationSec: 20, startAt: "", endAt: "", repeatMode: "once", repeatEveryMin: 30 },
             tickerSpeedPxPerSec: 75
         };
 
@@ -1869,6 +2120,28 @@
                 reader.readAsDataURL(file);
             });
         }
+
+        async function readImageCompressedDataUrl(file) {
+            if (!file || !file.type?.startsWith("image/")) throw new Error("File bukan gambar yang valid.");
+            // GIF animasi dipertahankan apa adanya agar animasinya tidak hilang.
+            if (file.type === "image/gif") return await readFileAsOriginalDataUrl(file);
+            const sourceUrl = await readFileAsOriginalDataUrl(file);
+            const image = new Image();
+            await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = sourceUrl; });
+            const maxSide = 1600;
+            const scale = Math.min(1, maxSide / Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round((image.naturalWidth || image.width) * scale));
+            canvas.height = Math.max(1, Math.round((image.naturalHeight || image.height) * scale));
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return sourceUrl;
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            const compressed = canvas.toDataURL("image/webp", 0.84);
+            return compressed.startsWith("data:image/webp") ? compressed : sourceUrl;
+        }
+
+        const MAX_LOCAL_VIDEO_BYTES = 500 * 1024 * 1024;
+        const MAX_OFFLINE_EMBED_BYTES = 100 * 1024 * 1024;
 
         function detectVideoNaturalDuration(videoUrl) {
             return new Promise((resolve) => {
@@ -2021,10 +2294,22 @@
 
                 const url = `https://api.myquran.com/v2/sholat/jadwal/${cityId}/${dateObj.getFullYear()}/${pad2(dateObj.getMonth() + 1)}/${pad2(dateObj.getDate())}`;
                 try {
-                    const response = await fetch(url);
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 12000);
+                    let response;
+                    try {
+                        response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+                    } finally {
+                        clearTimeout(timeoutId);
+                    }
+                    if (!response || !response.ok) throw new Error(`Prayer API HTTP ${response?.status || "unknown"}`);
                     const json = await response.json();
                     if (json && json.status && json.data && json.data.jadwal) {
                         const j = json.data.jadwal;
+                        const requiredTimes = [j.subuh, j.dzuhur, j.ashar, j.maghrib, j.isya];
+                        if (!requiredTimes.every(v => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v))) {
+                            throw new Error("Prayer API returned an incomplete schedule");
+                        }
                         const clean = {
                             imsak: j.imsak,
                             subuh: j.subuh,
@@ -2310,21 +2595,40 @@
                             this.setStatus("LIVE STREAM HD", true);
                         }
                     });
+                    let networkRecoveries = 0;
+                    let mediaRecoveries = 0;
                     hls.on(Hls.Events.ERROR, (_, data) => {
-                        if (data.fatal) {
-                            this.setStatus("MENGALIHKAN CADANGAN...", false);
-                            const fallbackUrl = this.currentUrl.includes("sunnah")
-                                ? "https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8"
-                                : (this.currentUrl.includes("shahid.net")
-                                    ? "https://m.live.net.sa/live/quran/playlist.m3u8"
-                                    : "https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8");
-                            if (this.currentUrl !== fallbackUrl) {
-                                this.reconnectTimer = setTimeout(() => this.play(fallbackUrl), 1500);
-                            } else {
-                                this.setStatus("STREAM OFFLINE", false);
-                            }
+                        if (!data.fatal) return;
+                        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRecoveries < 2) {
+                            networkRecoveries++;
+                            this.setStatus("KONEKSI STREAM TERGANGGU • MENCOBA ULANG", false);
+                            hls.startLoad();
+                            return;
+                        }
+                        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRecoveries < 2) {
+                            mediaRecoveries++;
+                            this.setStatus("MEMULIHKAN PEMUTAR VIDEO...", false);
+                            hls.recoverMediaError();
+                            return;
+                        }
+                        this.setStatus("MENGALIHKAN CADANGAN...", false);
+                        const fallbackUrl = this.currentUrl.includes("sunnah")
+                            ? "https://m.live.net.sa/live/sunnah/playlist.m3u8"
+                            : "https://m.live.net.sa/live/quran/playlist.m3u8";
+                        if (this.currentUrl !== fallbackUrl) {
+                            if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+                            this.reconnectTimer = setTimeout(() => this.play(fallbackUrl), 2500);
+                        } else {
+                            this.setStatus("STREAM OFFLINE • KEMBALI KE INFO", false);
+                            this.stop?.();
                         }
                     });
+                } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+                    video.src = this.currentUrl;
+                    video.onloadedmetadata = () => {
+                        this.setStatus("LIVE STREAM HD", true);
+                        video.play().catch(() => {});
+                    };
                 } else {
                     video.src = this.currentUrl;
                     video.play().catch(() => {});
@@ -2362,6 +2666,7 @@
                 this.applyKioskVisibility();
                 this.bindEvents();
                 this.startBurnInProtection();
+                this.startReliabilityRecovery();
 
                 await PrayerService.fetchDailySchedule(this.config.cityId, new Date(), false);
                 this.renderPrayerCards();
@@ -2373,7 +2678,73 @@
                 this.startQrRotation();
 
                 setInterval(() => this.updateClockAndCountdowns(), 1000);
+                setInterval(() => this.checkPriorityAnnouncement(), 1000);
                 window.addEventListener("resize", () => this.applyTvCalibration());
+            },
+
+            startReliabilityRecovery() {
+                if (this.reliabilityRecoveryStarted) return;
+                this.reliabilityRecoveryStarted = true;
+
+                const hasBlockingOverlay = () => {
+                    const ids = ["adzan-iqomah-overlay", "khusyuk-dim-overlay", "priority-announcement-overlay"];
+                    return ids.some(id => {
+                        const el = document.getElementById(id);
+                        return el && !el.classList.contains("hidden");
+                    });
+                };
+
+                window.addEventListener("offline", () => {
+                    PrayerService.updateSyncStatus(false);
+                    this.showToast("Koneksi internet terputus. Informasi lokal tetap berjalan.");
+                    StreamController.setStatus("OFFLINE • MENUNGGU KONEKSI", false);
+                });
+
+                window.addEventListener("online", async () => {
+                    PrayerService.updateSyncStatus(true);
+                    this.showToast("Koneksi kembali. Memperbarui jadwal dan layanan...");
+                    try {
+                        await PrayerService.fetchDailySchedule(this.config.cityId, new Date(), true);
+                        this.renderPrayerCards();
+                        this.updateClockAndCountdowns();
+                    } catch (err) {
+                        console.warn("Pemulihan jadwal sholat tertunda:", err);
+                    }
+                    if (hasBlockingOverlay()) return;
+                    const slide = this.slides[this.currentSlideIdx];
+                    if (slide && (slide.type === "stream" || slide.type === "local_video")) {
+                        this.showSlide(this.currentSlideIdx);
+                    } else if (!this.slideTimer && this.slides.length) {
+                        this.showSlide(this.currentSlideIdx);
+                    }
+                });
+
+                document.addEventListener("visibilitychange", () => {
+                    if (document.visibilityState !== "visible") return;
+                    this.updateClockAndCountdowns();
+                    if (!hasBlockingOverlay() && !this.slideTimer && this.slides.length) {
+                        this.showSlide(this.currentSlideIdx);
+                    }
+                });
+
+                // Watchdog ringan: memulihkan rotasi bila timer terhenti, tanpa menyentuh layar prioritas.
+                setInterval(() => {
+                    if (document.visibilityState !== "visible" || hasBlockingOverlay()) return;
+                    if (this.slides.length && !this.slideTimer) {
+                        console.warn("Slide watchdog: memulihkan timer rotasi.");
+                        this.showSlide(this.currentSlideIdx);
+                    }
+                }, 20000);
+
+                // Coba segarkan jadwal berkala hanya saat perangkat online.
+                setInterval(async () => {
+                    if (!navigator.onLine) return;
+                    const todayKey = PrayerService.getDateKey(new Date());
+                    if (PrayerService.lastFetchedDateKey !== todayKey) {
+                        await PrayerService.fetchDailySchedule(this.config.cityId, new Date(), true);
+                        this.renderPrayerCards();
+                    }
+                }, 5 * 60 * 1000);
             },
 
             mergeConfigSafe(raw) {
@@ -2386,16 +2757,18 @@
                     iqomahMinutes: { ...base.iqomahMinutes, ...(raw.iqomahMinutes || {}) },
                     khusyukMode: { ...base.khusyukMode, ...(raw.khusyukMode || {}) },
                     fastingReminder: { ...base.fastingReminder, ...(raw.fastingReminder || {}) },
+                    priorityAnnouncement: { ...base.priorityAnnouncement, ...(raw.priorityAnnouncement || {}) },
                     finance: { ...base.finance, ...(raw.finance || {}) },
                     kajian: { ...base.kajian, ...(raw.kajian || {}) },
                     ramadhan: { ...base.ramadhan, ...(raw.ramadhan || {}) },
                     stream: { ...base.stream, ...(raw.stream || {}) }
                 };
 
+                // Migrasi otomatis server lama win.holol.com ke CDN resmi Akamai
                 const migrateUrl = (u) => {
                     if (!u) return u;
-                    if (u.includes("win.holol.com/live/sunnah") || u.includes("saudi_sunnah/hls_roku")) return "https://m.live.net.sa/live/sunnah/playlist.m3u8";
-                    if (u.includes("win.holol.com/live/quran") || u.includes("saudi_quran/hls_roku")) return "https://al-ekhbaria-prod-dub.shahid.net/out/v1/9885cab0a3ec4008b53bae57a27ca76b/index.m3u8";
+                    if (u.includes("win.holol.com/live/sunnah")) return "https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8";
+                    if (u.includes("win.holol.com/live/quran")) return "https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8";
                     return u;
                 };
                 merged.stream.url = migrateUrl(merged.stream.url);
@@ -2472,7 +2845,7 @@
                 const merged = this.mergeConfigSafe(remoteCfg);
                 if (Array.isArray(merged.videos)) {
                     merged.videos = merged.videos.map(v => {
-                        const existing = prevVideos.find(pv => pv.id === v.id);
+                        const existing = prevVideos.find(pv => (v.id && pv.id === v.id) || (!v.externalUrl && !pv.externalUrl && pv.title === v.title));
                         if (!v.dataUrl && existing) {
                             v.dataUrl = existing.dataUrl || "";
                             v.objectUrl = existing.objectUrl || "";
@@ -2495,6 +2868,51 @@
                 this.showSlide(0);
                 this.startQrRotation();
                 showToast("Tampilan TV diperbarui otomatis dari Admin!", "success");
+            },
+
+            checkPriorityAnnouncement() {
+                const cfg = this.config?.priorityAnnouncement || {};
+                const overlay = document.getElementById("priority-announcement-overlay");
+                if (!overlay) return;
+                const now = Date.now();
+                const start = cfg.startAt ? new Date(cfg.startAt).getTime() : 0;
+                const end = cfg.endAt ? new Date(cfg.endAt).getTime() : Number.MAX_SAFE_INTEGER;
+                const inWindow = cfg.enabled && String(cfg.text || "").trim() && (!cfg.startAt || Number.isFinite(start)) && (!cfg.endAt || Number.isFinite(end)) && now >= start && now <= end;
+                const prayerOverlay = document.getElementById("adzan-iqomah-overlay");
+                const khusyukOverlay = document.getElementById("khusyuk-dim-overlay");
+                const prayerBusy = (prayerOverlay && !prayerOverlay.classList.contains("hidden")) || (khusyukOverlay && !khusyukOverlay.classList.contains("hidden"));
+                if (!inWindow || prayerBusy) {
+                    if (this.priorityAnnouncementVisible) {
+                        overlay.classList.add("hidden"); overlay.classList.remove("flex");
+                        this.priorityAnnouncementVisible = false;
+                    }
+                    return;
+                }
+                if (this.priorityAnnouncementVisible) {
+                    if (now >= this.priorityAnnouncementUntil) {
+                        overlay.classList.add("hidden"); overlay.classList.remove("flex");
+                        this.priorityAnnouncementVisible = false;
+                        if (this.priorityAnnouncementRepeatMode === "once" && this.priorityAnnouncementOnceKey) localStorage.setItem(this.priorityAnnouncementOnceKey, "1");
+                        this.priorityAnnouncementOnceKey = "";
+                    }
+                    return;
+                }
+                const key = "masjid_priority_once_" + (cfg.startAt || "always") + "_" + String(cfg.text).slice(0, 40);
+                const last = Number(localStorage.getItem("masjid_priority_last_shown") || 0);
+                if (cfg.repeatMode === "once" && localStorage.getItem(key) === "1") return;
+                const repeatMs = Math.max(1, Number(cfg.repeatEveryMin) || 30) * 60000;
+                if (cfg.repeatMode === "repeat" && last && now - last < repeatMs) return;
+                const label = cfg.level === "urgent" ? "SANGAT PENTING" : cfg.level === "important" ? "PENGUMUMAN PENTING" : "PENGUMUMAN";
+                const labelEl = document.getElementById("priority-announcement-label");
+                labelEl.textContent = label;
+                labelEl.style.background = cfg.level === "urgent" ? "#dc2626" : cfg.level === "important" ? "#d97706" : "var(--accent-gold)";
+                document.getElementById("priority-announcement-message").textContent = cfg.text;
+                overlay.classList.remove("hidden"); overlay.classList.add("flex");
+                this.priorityAnnouncementVisible = true;
+                this.priorityAnnouncementUntil = now + Math.max(5, Number(cfg.durationSec) || 20) * 1000;
+                this.priorityAnnouncementRepeatMode = cfg.repeatMode;
+                this.priorityAnnouncementOnceKey = cfg.repeatMode === "once" ? key : "";
+                localStorage.setItem("masjid_priority_last_shown", String(now));
             },
 
             applyKioskVisibility() {
@@ -2617,12 +3035,13 @@
                     { key: "isya", label: "ISYA", time: times.isya }
                 ];
 
+                grid.dataset.cardCount = String(list.length);
                 grid.className = list.length === 6
                     ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-2.5"
                     : "grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 sm:gap-2.5";
 
                 grid.innerHTML = list.map(item => `
-                    <div id="prayer-card-${item.key}" class="glass-panel rounded-2xl px-3 py-2 sm:py-2.5 text-center transition-all duration-300 flex flex-col justify-center">
+                    <div id="prayer-card-${item.key}" class="glass-panel slide-wood-card rounded-2xl px-3 py-2 sm:py-2.5 text-center transition-all duration-300 flex flex-col justify-center">
                         <div class="text-[11px] sm:text-xs xl:text-sm font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">${item.label}</div>
                         <div class="font-mono-clock text-xl sm:text-2xl xl:text-[1.85rem] font-black text-[var(--text-primary)] leading-tight mt-0.5">${item.time}</div>
                     </div>
@@ -2649,6 +3068,7 @@
                 const hijri = HijriHelper.getHijriParts(now, this.config.adjustments?.hijri || 0);
                 document.getElementById("date-hijri").textContent = hijri.formatted;
 
+                // Event Countdown
                 const eventTitleEl = document.getElementById("event-title-display");
                 const eventDateEl = document.getElementById("event-target-date-text");
                 const eventDaysEl = document.getElementById("event-days-left");
@@ -2665,6 +3085,7 @@
                     }
                 }
 
+                // Next Prayer Countdown & Adzan Trigger
                 const times = PrayerService.getAdjustedTimes(this.config);
                 const checkpoints = [
                     { key: "subuh", label: "SUBUH", time: times.subuh, fardhu: true },
@@ -2791,6 +3212,7 @@
                 const slides = [];
                 const defaultDurMs = Math.max(5, Number(this.config.slideIntervalSec) || 12) * 1000;
 
+                // Hanya tampilkan 1 Mutiara Ilmu per putaran penuh (bergilir ke kutipan berikutnya pada putaran selanjutnya)
                 if (this.config.hadithEnabled && Array.isArray(this.config.hadithList) && this.config.hadithList.length > 0) {
                     const hIdx = this.hadithCycleIdx % this.config.hadithList.length;
                     const item = this.config.hadithList[hIdx];
@@ -2837,7 +3259,7 @@
 
                 if (this.config.postersEnabled && Array.isArray(this.config.posters)) {
                     this.config.posters.forEach(p => {
-                        if (p.dataUrl) {
+                        if (p.dataUrl && isWithinMediaSchedule(p)) {
                             slides.push({
                                 type: "poster",
                                 badge: p.badge || "Pengumuman",
@@ -2851,8 +3273,8 @@
 
                 if (this.config.videosEnabled && Array.isArray(this.config.videos)) {
                     this.config.videos.forEach(v => {
-                        const src = v.objectUrl || v.dataUrl;
-                        if (src) {
+                        const src = v.objectUrl || v.dataUrl || v.externalUrl || v.url || "";
+                        if (src && isWithinMediaSchedule(v)) {
                             slides.push({
                                 type: "local_video",
                                 badge: v.badge || "Video Masjid",
@@ -2894,6 +3316,7 @@
                             url: this.config.stream.url,
                             durationSec: this.config.stream.durationSec || 30
                         }] : []);
+                    // Hanya tampilkan 1 Live Stream (misal Makkah) per putaran penuh, lalu berganti ke Madinah di putaran berikutnya
                     if (streams.length > 0) {
                         const sIdx = this.streamCycleIdx % streams.length;
                         const st = streams[sIdx];
@@ -2940,6 +3363,7 @@
                 if (this.progressRaf) cancelAnimationFrame(this.progressRaf);
                 StreamController.stop();
 
+                // Jika satu putaran penuh selesai (index melampaui slide terakhir), majukan giliran Mutiara Ilmu & Live Stream berikutnya
                 if (index >= this.slides.length) {
                     if (this.config.hadithEnabled && Array.isArray(this.config.hadithList) && this.config.hadithList.length > 1) {
                         this.hadithCycleIdx = (this.hadithCycleIdx + 1) % this.config.hadithList.length;
@@ -2971,7 +3395,7 @@
                     "slide-ramadhan-view"
                 ];
                 views.forEach(id => document.getElementById(id)?.classList.add("hidden"));
-                document.body.classList.remove("is-portrait-video-mode");
+                document.body.classList.remove("is-portrait-video-mode", "is-live-stream-mode");
 
                 if (slide.type === "hadith") {
                     document.getElementById("slide-hadith-view").classList.remove("hidden");
@@ -2983,6 +3407,7 @@
                     transEl.textContent = transTxt;
                     document.getElementById("hadith-source").textContent = slide.data.source || "";
 
+                    // Maksimalkan ukuran huruf Arab & terjemahan sesuai panjang teks agar ruang terisi penuh & terbaca dari jauh
                     if (arabicTxt.length > 170 || transTxt.length > 220) {
                         arabicEl.className = "arabic-hadith-text text-2xl sm:text-3xl xl:text-[2.45rem] 2xl:text-[2.85rem] text-[var(--accent-gold)] py-1 px-2 w-full max-w-[98%] mx-auto break-words";
                         transEl.className = "text-base sm:text-xl xl:text-[1.4rem] 2xl:text-[1.6rem] font-extrabold text-[var(--text-primary)] max-w-[95%] leading-snug";
@@ -2994,52 +3419,50 @@
                         transEl.className = "text-lg sm:text-2xl xl:text-[1.75rem] 2xl:text-[2.05rem] font-extrabold text-[var(--text-primary)] max-w-[95%] leading-snug";
                     }
                 } else if (slide.type === "jumat") {
-                    document.getElementById("slide-jumat-view")?.classList.remove("hidden");
+                    document.getElementById("slide-jumat-view").classList.remove("hidden");
                     document.getElementById("jumat-khatib").textContent = slide.data.khatib || "-";
                     document.getElementById("jumat-khutbah-theme").textContent = slide.data.khutbahTheme || "-";
                     document.getElementById("jumat-imam").textContent = slide.data.imam || "-";
                     document.getElementById("jumat-muadzin").textContent = slide.data.muadzin || "-";
                 } else if (slide.type === "kajian") {
-                    document.getElementById("slide-kajian-view")?.classList.remove("hidden");
+                    document.getElementById("slide-kajian-view").classList.remove("hidden");
                     const container = document.getElementById("kajian-grid-container");
-                    if (container) {
-                        container.innerHTML = slide.data.map(item => `
-                            <div class="p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/15 flex flex-col justify-between gap-1.5 min-h-0">
-                                <span class="self-start px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-xs sm:text-sm font-extrabold text-[var(--accent-gold)]">
-                                    ${escapeHtmlAttr(item.day)}
-                                </span>
-                                <div class="text-base sm:text-xl font-black text-[var(--text-primary)] leading-snug line-clamp-2">
-                                    ${escapeHtmlAttr(item.topic)}
-                                </div>
-                                <div class="text-xs sm:text-base font-bold text-[var(--accent-primary)] truncate">
-                                    ${escapeHtmlAttr(item.speaker)}
-                                </div>
+                    container.innerHTML = slide.data.map(item => `
+                        <div class="slide-wood-card p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/15 flex flex-col justify-between gap-1.5 min-h-0">
+                            <span class="self-start px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-xs sm:text-sm font-extrabold text-[var(--accent-gold)]">
+                                ${escapeHtmlAttr(item.day)}
+                            </span>
+                            <div class="text-base sm:text-xl font-black text-[var(--text-primary)] leading-snug line-clamp-2">
+                                ${escapeHtmlAttr(item.topic)}
                             </div>
-                        `).join("");
-                    }
+                            <div class="text-sm sm:text-lg xl:text-xl font-extrabold text-[var(--accent-primary)] leading-snug whitespace-normal break-words line-clamp-2">
+                                ${escapeHtmlAttr(item.speaker)}
+                            </div>
+                        </div>
+                    `).join("");
                 } else if (slide.type === "finance") {
-                    document.getElementById("slide-finance-view")?.classList.remove("hidden");
+                    document.getElementById("slide-finance-view").classList.remove("hidden");
                     document.getElementById("finance-income").textContent = formatRupiah(slide.data.income);
                     document.getElementById("finance-expense").textContent = formatRupiah(slide.data.expense);
                     document.getElementById("finance-balance").textContent = formatRupiah(slide.data.balance);
                 } else if (slide.type === "poster") {
-                    document.getElementById("slide-poster-view")?.classList.remove("hidden");
+                    document.getElementById("slide-poster-view").classList.remove("hidden");
                     document.getElementById("poster-image").src = slide.data.dataUrl;
                     const capBox = document.getElementById("poster-caption-box");
                     const capText = document.getElementById("poster-caption");
                     if (slide.data.caption && slide.data.caption.trim()) {
                         capText.textContent = slide.data.caption;
-                        capBox?.classList.remove("hidden");
+                        capBox.classList.remove("hidden");
                     } else {
-                        capBox?.classList.add("hidden");
+                        capBox.classList.add("hidden");
                     }
                 } else if (slide.type === "fasting") {
-                    document.getElementById("slide-fasting-view")?.classList.remove("hidden");
+                    document.getElementById("slide-fasting-view").classList.remove("hidden");
                     document.getElementById("fasting-title").textContent = slide.data.title;
                     document.getElementById("fasting-dates").textContent = slide.data.dates;
                     document.getElementById("fasting-hadith").textContent = slide.data.hadith;
                 } else if (slide.type === "ramadhan") {
-                    document.getElementById("slide-ramadhan-view")?.classList.remove("hidden");
+                    document.getElementById("slide-ramadhan-view").classList.remove("hidden");
                     const times = PrayerService.getAdjustedTimes(this.config);
                     document.getElementById("ramadhan-imsak-time").textContent = times.imsak;
                     document.getElementById("ramadhan-maghrib-time").textContent = times.maghrib;
@@ -3048,11 +3471,12 @@
                     document.getElementById("ramadhan-bilal-name").textContent = slide.data.bilal || "-";
                     document.getElementById("ramadhan-notes").textContent = slide.data.notes || "";
                 } else if (slide.type === "stream") {
-                    document.getElementById("slide-video-view")?.classList.remove("hidden");
+                    document.body.classList.add("is-live-stream-mode");
+                    document.getElementById("slide-video-view").classList.remove("hidden");
                     StreamController.play(slide.data.url);
                 } else if (slide.type === "local_video") {
                     document.body.classList.add("is-portrait-video-mode");
-                    document.getElementById("slide-hadith-view")?.classList.remove("hidden");
+                    document.getElementById("slide-hadith-view").classList.remove("hidden");
                     const fallbackHadith = this.config.hadithList?.[0] || HADITH_COLLECTION[0];
                     document.getElementById("hadith-arabic").textContent = fallbackHadith.arabic;
                     document.getElementById("hadith-translation").textContent = fallbackHadith.translation;
@@ -3139,37 +3563,22 @@
             },
 
             requestAdminAccess() {
-                const params = new URLSearchParams(window.location.search);
-                const isHiddenMode = params.get("tv") === "1" || params.get("kiosk") === "1" || localStorage.getItem("masjid_tv_kiosk_hidden") === "1";
-                const configuredPin = String(this.config.adminPin ?? "1234").trim();
-
-                if (!isHiddenMode || !configuredPin) {
+                if (window.CloudSyncService?.user && window.CloudSyncService?.isAdmin === true) {
                     this.openSettings();
                     return;
                 }
-
-                const pinModal = document.getElementById("admin-pin-modal");
-                const pinInput = document.getElementById("input-verify-pin");
-                const pinError = document.getElementById("pin-error-msg");
-                pinInput.value = "";
-                pinError.classList.add("hidden");
-                pinModal.classList.remove("hidden");
-                setTimeout(() => pinInput.focus(), 60);
+                const modal = document.getElementById("firebase-login-modal");
+                const error = document.getElementById("firebase-login-error");
+                const pass = document.getElementById("firebase-admin-password");
+                if (error) { error.textContent = ""; error.classList.add("hidden"); }
+                if (pass) pass.value = "";
+                modal?.classList.remove("hidden");
+                setTimeout(() => document.getElementById("firebase-admin-email")?.focus(), 80);
             },
 
             verifyAdminPinAndOpen() {
-                const configuredPin = String(this.config.adminPin ?? "1234").trim();
-                const pinInput = document.getElementById("input-verify-pin");
-                const pinError = document.getElementById("pin-error-msg");
-                if (pinInput.value.trim() === configuredPin) {
-                    document.getElementById("admin-pin-modal").classList.add("hidden");
-                    pinError.classList.add("hidden");
-                    this.openSettings();
-                } else {
-                    pinError.classList.remove("hidden");
-                    pinInput.value = "";
-                    pinInput.focus();
-                }
+                // Kompatibilitas tombol lama: akses admin sekarang wajib melalui Firebase Auth.
+                this.requestAdminAccess();
             },
 
             closeSettings() {
@@ -3252,6 +3661,15 @@
                 document.getElementById("input-admin-pin").value = d.adminPin !== undefined ? d.adminPin : "1234";
                 document.getElementById("input-ticker-text").value = d.tickerText || "";
                 document.getElementById("input-ticker-speed").value = d.tickerSpeedPxPerSec || 75;
+                const pa = d.priorityAnnouncement || {};
+                document.getElementById("input-priority-enabled").checked = pa.enabled === true;
+                document.getElementById("input-priority-text").value = pa.text || "";
+                document.getElementById("input-priority-level").value = pa.level || "normal";
+                document.getElementById("input-priority-duration").value = pa.durationSec || 20;
+                document.getElementById("input-priority-start").value = pa.startAt || "";
+                document.getElementById("input-priority-end").value = pa.endAt || "";
+                document.getElementById("input-priority-repeat").value = pa.repeatMode || "once";
+                document.getElementById("input-priority-interval").value = pa.repeatEveryMin || 30;
 
                 this.renderQrSlidesAdmin();
                 this.renderHadithAdmin();
@@ -3341,12 +3759,23 @@
                             <input type="text" data-p-field="badge" data-idx="${idx}" value="${escapeHtmlAttr(p.badge || "Pengumuman")}" placeholder="Badge" class="w-full px-2.5 py-1.5 rounded-lg border text-xs">
                             <input type="text" data-p-field="title" data-idx="${idx}" value="${escapeHtmlAttr(p.title || "")}" placeholder="Judul Poster" class="w-full px-2.5 py-1.5 rounded-lg border text-xs">
                             <textarea rows="2" data-p-field="caption" data-idx="${idx}" placeholder="Keterangan tambahan (opsional)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs">${escapeHtmlAttr(p.caption || "")}</textarea>
+                            <div class="rounded-lg border border-white/10 bg-black/10 p-2 space-y-2">
+                                <div class="font-bold dkm-accent">Jadwal Tayang (opsional)</div>
+                                <label class="block">Mulai ditampilkan<input type="datetime-local" data-p-field="startAt" data-idx="${idx}" value="${escapeHtmlAttr(p.startAt || "")}" class="mt-1 w-full px-2 py-1.5 rounded-lg border text-xs"></label>
+                                <label class="block">Berhenti ditampilkan<input type="datetime-local" data-p-field="endAt" data-idx="${idx}" value="${escapeHtmlAttr(p.endAt || "")}" class="mt-1 w-full px-2 py-1.5 rounded-lg border text-xs"></label>
+                                <p class="dkm-muted" data-p-schedule-status="${idx}">${escapeHtmlAttr(mediaScheduleLabel(p))}</p>
+                            </div>
                         </div>
                     `).join("");
                 wrap.querySelectorAll("[data-p-field]").forEach(el => {
-                    el.addEventListener("input", () => {
-                        this.draft.posters[Number(el.dataset.idx)][el.dataset.pField] = el.value;
-                    });
+                    const update = () => {
+                        const item = this.draft.posters[Number(el.dataset.idx)];
+                        item[el.dataset.pField] = el.value;
+                        const status = wrap.querySelector(`[data-p-schedule-status="${el.dataset.idx}"]`);
+                        if (status) status.textContent = mediaScheduleLabel(item);
+                    };
+                    el.addEventListener("input", update);
+                    el.addEventListener("change", update);
                 });
                 wrap.querySelectorAll("[data-del-poster]").forEach(btn => {
                     btn.addEventListener("click", () => {
@@ -3364,14 +3793,21 @@
                     : list.map((v, idx) => `
                         <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2 text-xs">
                             <div class="flex items-center justify-between">
-                                <span class="font-bold dkm-accent">Video #${idx + 1} (${v.durationSec || 20} dtk)</span>
+                                <span class="font-bold dkm-accent">Video #${idx + 1} · ${v.externalUrl ? "URL Eksternal" : "Lokal"} (${v.durationSec || 20} dtk)</span>
                                 <button type="button" data-del-vid="${idx}" class="text-rose-400 font-bold cursor-pointer">Hapus</button>
                             </div>
                             <input type="text" data-v-field="badge" data-idx="${idx}" value="${escapeHtmlAttr(v.badge || "Video Masjid")}" placeholder="Badge" class="w-full px-2.5 py-1.5 rounded-lg border text-xs">
                             <input type="text" data-v-field="title" data-idx="${idx}" value="${escapeHtmlAttr(v.title || "")}" placeholder="Judul Video" class="w-full px-2.5 py-1.5 rounded-lg border text-xs">
+                            ${v.externalUrl ? `<input type="url" data-v-field="externalUrl" data-idx="${idx}" value="${escapeHtmlAttr(v.externalUrl)}" placeholder="URL video langsung" class="w-full px-2.5 py-1.5 rounded-lg border text-xs">` : ""}
                             <label class="flex items-center gap-2 text-xs">
                                 <input type="checkbox" data-v-mute="${idx}" ${v.muted !== false ? "checked" : ""}> Bisukan Audio (Mute)
                             </label>
+                            <div class="rounded-lg border border-white/10 bg-black/10 p-2 space-y-2">
+                                <div class="font-bold dkm-accent">Jadwal Tayang (opsional)</div>
+                                <label class="block">Mulai ditampilkan<input type="datetime-local" data-v-schedule="startAt" data-idx="${idx}" value="${escapeHtmlAttr(v.startAt || "")}" class="mt-1 w-full px-2 py-1.5 rounded-lg border text-xs"></label>
+                                <label class="block">Berhenti ditampilkan<input type="datetime-local" data-v-schedule="endAt" data-idx="${idx}" value="${escapeHtmlAttr(v.endAt || "")}" class="mt-1 w-full px-2 py-1.5 rounded-lg border text-xs"></label>
+                                <p class="dkm-muted" data-v-schedule-status="${idx}">${escapeHtmlAttr(mediaScheduleLabel(v))}</p>
+                            </div>
                         </div>
                     `).join("");
                 wrap.querySelectorAll("[data-v-field]").forEach(el => {
@@ -3383,6 +3819,16 @@
                     chk.addEventListener("change", () => {
                         this.draft.videos[Number(chk.dataset.vMute)].muted = chk.checked;
                     });
+                });
+                wrap.querySelectorAll("[data-v-schedule]").forEach(el => {
+                    const update = () => {
+                        const item = this.draft.videos[Number(el.dataset.idx)];
+                        item[el.dataset.vSchedule] = el.value;
+                        const status = wrap.querySelector(`[data-v-schedule-status="${el.dataset.idx}"]`);
+                        if (status) status.textContent = mediaScheduleLabel(item);
+                    };
+                    el.addEventListener("input", update);
+                    el.addEventListener("change", update);
                 });
                 wrap.querySelectorAll("[data-del-vid]").forEach(btn => {
                     btn.addEventListener("click", async () => {
@@ -3473,10 +3919,10 @@
                         const idx = Number(btn.dataset.idx);
                         const kind = btn.dataset.presetSt;
                         const presets = {
-                            makkah: { badge: "LIVE MAKKAH", url: "https://al-ekhbaria-prod-dub.shahid.net/out/v1/9885cab0a3ec4008b53bae57a27ca76b/index.m3u8" },
-                            madinah: { badge: "LIVE MADINAH", url: "https://m.live.net.sa/live/sunnah/playlist.m3u8" },
+                            makkah: { badge: "LIVE MAKKAH", url: "https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8" },
+                            madinah: { badge: "LIVE MADINAH", url: "https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8" },
                             makkah_alt: { badge: "LIVE MAKKAH", url: "https://m.live.net.sa/live/quran/playlist.m3u8" },
-                            madinah_alt: { badge: "LIVE MADINAH", url: "https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8" }
+                            madinah_alt: { badge: "LIVE MADINAH", url: "https://m.live.net.sa/live/sunnah/playlist.m3u8" }
                         };
                         if (presets[kind]) {
                             this.draft.stream.list[idx].badge = presets[kind].badge;
@@ -3506,7 +3952,28 @@
 
             async saveSettingsFromModal() {
                 const d = this.draft;
-                d.mosqueName = document.getElementById("input-mosque-name").value.trim() || "MASJID RAYA AL-IKHLAS";
+                for (const [kind, items] of [["poster", d.posters || []], ["video", d.videos || []]]) {
+                    for (let i = 0; i < items.length; i++) {
+                        const item = items[i];
+                        const start = String(item.startAt || "").trim();
+                        const end = String(item.endAt || "").trim();
+                        if (start && !Number.isFinite(new Date(start).getTime())) {
+                            showToast(`Jadwal mulai ${kind} #${i + 1} tidak valid.`, "error"); return;
+                        }
+                        if (end && !Number.isFinite(new Date(end).getTime())) {
+                            showToast(`Jadwal selesai ${kind} #${i + 1} tidak valid.`, "error"); return;
+                        }
+                        if (start && end && new Date(end).getTime() <= new Date(start).getTime()) {
+                            showToast(`Jadwal ${kind} #${i + 1}: waktu selesai harus setelah waktu mulai.`, "error"); return;
+                        }
+                    }
+                }
+                const paStart = document.getElementById("input-priority-start").value;
+                const paEnd = document.getElementById("input-priority-end").value;
+                if (paStart && !Number.isFinite(new Date(paStart).getTime())) { showToast("Waktu mulai pengumuman tidak valid.", "error"); return; }
+                if (paEnd && !Number.isFinite(new Date(paEnd).getTime())) { showToast("Waktu selesai pengumuman tidak valid.", "error"); return; }
+                if (paStart && paEnd && new Date(paEnd).getTime() <= new Date(paStart).getTime()) { showToast("Waktu selesai pengumuman harus setelah waktu mulai.", "error"); return; }
+                d.mosqueName = document.getElementById("input-mosque-name").value.trim() || "MASJID AT-TAQWA GSO";
                 d.theme = document.getElementById("input-theme").value;
                 d.layout = document.getElementById("input-layout").value;
                 d.mosqueAddress = document.getElementById("input-mosque-address").value.trim();
@@ -3599,6 +4066,15 @@
                 d.adminPin = document.getElementById("input-admin-pin").value.trim();
                 d.tickerText = document.getElementById("input-ticker-text").value.trim();
                 d.tickerSpeedPxPerSec = Math.max(30, Number(document.getElementById("input-ticker-speed").value) || 75);
+                d.priorityAnnouncement = {
+                    enabled: document.getElementById("input-priority-enabled").checked,
+                    text: document.getElementById("input-priority-text").value.trim(),
+                    level: document.getElementById("input-priority-level").value,
+                    durationSec: Math.min(300, Math.max(5, Number(document.getElementById("input-priority-duration").value) || 20)),
+                    startAt: paStart, endAt: paEnd,
+                    repeatMode: document.getElementById("input-priority-repeat").value,
+                    repeatEveryMin: Math.min(1440, Math.max(1, Number(document.getElementById("input-priority-interval").value) || 30))
+                };
 
                 this.config = d;
                 this.saveToStorage();
@@ -3620,7 +4096,7 @@
                         return;
                     }
                 }
-                showToast("Pengaturan berhasil disimpan dan diterapkan!", "success");
+                showToast("Tersimpan di perangkat ini. Untuk sinkronisasi antarperangkat, pastikan Admin login dan Firebase terhubung.", "info");
             },
 
             async exportLiveHtml() {
@@ -3630,8 +4106,10 @@
                         for (const vid of activeCfg.videos) {
                             if (!vid.dataUrl && vid.id) {
                                 const blob = await VideoMediaDB.getBlob(vid.id);
-                                if (blob) {
+                                if (blob && blob.size <= MAX_OFFLINE_EMBED_BYTES) {
                                     vid.dataUrl = await readFileAsOriginalDataUrl(blob);
+                                } else if (blob) {
+                                    vid.offlineOmitted = true;
                                 }
                             }
                             delete vid.objectUrl;
@@ -3671,10 +4149,33 @@
                     }
                 });
 
-                document.getElementById("btn-open-settings")?.addEventListener("click", () => this.openSettings());
+                document.getElementById("btn-open-settings")?.addEventListener("click", () => this.requestAdminAccess());
+                document.getElementById("firebase-login-form")?.addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    const email = document.getElementById("firebase-admin-email").value;
+                    const password = document.getElementById("firebase-admin-password").value;
+                    const errorEl = document.getElementById("firebase-login-error");
+                    const submit = document.getElementById("btn-submit-firebase-login");
+                    submit.disabled = true; submit.textContent = "Memeriksa...";
+                    try {
+                        await window.CloudSyncService.login(email, password);
+                        document.getElementById("firebase-login-modal").classList.add("hidden");
+                        document.getElementById("firebase-admin-password").value = "";
+                        this.openSettings();
+                        showToast("Login Admin berhasil.", "success");
+                    } catch (err) {
+                        errorEl.textContent = err?.code === "auth/invalid-credential" || err?.code === "auth/wrong-password" || err?.code === "auth/user-not-found" ? "Email atau password tidak sesuai." : (err?.message || "Login gagal. Periksa koneksi dan akun.");
+                        errorEl.classList.remove("hidden");
+                    } finally { submit.disabled = false; submit.textContent = "Login Admin"; }
+                });
+                document.getElementById("btn-cancel-firebase-login")?.addEventListener("click", () => document.getElementById("firebase-login-modal").classList.add("hidden"));
                 document.getElementById("btn-close-settings")?.addEventListener("click", () => this.closeSettings());
                 document.getElementById("btn-cancel-settings")?.addEventListener("click", () => this.closeSettings());
                 document.getElementById("btn-save-settings")?.addEventListener("click", () => this.saveSettingsFromModal());
+                document.getElementById("btn-admin-logout")?.addEventListener("click", async () => {
+                    try { await window.CloudSyncService.logout(); this.closeSettings(); showToast("Admin berhasil logout. Layar TV tetap menerima pembaruan cloud.", "success"); }
+                    catch (err) { showToast("Logout gagal: " + (err.message || "error"), "error"); }
+                });
 
                 document.getElementById("btn-cancel-pin")?.addEventListener("click", () => {
                     document.getElementById("admin-pin-modal").classList.add("hidden");
@@ -3722,7 +4223,7 @@
                 document.getElementById("input-logo-file")?.addEventListener("change", async (e) => {
                     const file = e.target.files?.[0];
                     if (!file || !this.draft) return;
-                    this.draft.logoDataUrl = await readFileAsOriginalDataUrl(file);
+                    this.draft.logoDataUrl = await readImageCompressedDataUrl(file);
                     showToast("Logo masjid siap diterapkan!", "info");
                 });
                 document.getElementById("input-theme")?.addEventListener("change", (e) => {
@@ -3737,7 +4238,7 @@
                 document.getElementById("input-qr-slide-upload")?.addEventListener("change", async (e) => {
                     const file = e.target.files?.[0];
                     if (!file || !this.draft) return;
-                    const dataUrl = await readFileAsOriginalDataUrl(file);
+                    const dataUrl = await readImageCompressedDataUrl(file);
                     this.draft.qrSlides.push({
                         badge: "INFAQ & SADAQAH",
                         title: this.draft.mosqueName || "DKM MASJID",
@@ -3802,7 +4303,7 @@
                 document.getElementById("input-poster-upload")?.addEventListener("change", async (e) => {
                     const file = e.target.files?.[0];
                     if (!file || !this.draft) return;
-                    const dataUrl = await readFileAsOriginalDataUrl(file);
+                    const dataUrl = await readImageCompressedDataUrl(file);
                     this.draft.posters.push({
                         badge: "Pengumuman",
                         title: file.name.replace(/\.[^/.]+$/, ""),
@@ -3813,13 +4314,40 @@
                     e.target.value = "";
                 });
 
+                document.getElementById("btn-add-external-video")?.addEventListener("click", () => {
+                    if (!this.draft) return;
+                    const url = window.prompt("Masukkan URL video langsung (MP4/WebM/OGG), bukan URL halaman YouTube atau halaman web:");
+                    if (!url) return;
+                    let parsed;
+                    try { parsed = new URL(url.trim()); } catch (_) { showToast("URL video tidak valid.", "error"); return; }
+                    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") { showToast("URL harus menggunakan HTTP atau HTTPS.", "error"); return; }
+                    const title = window.prompt("Judul video:", "Video Eksternal Masjid") || "Video Eksternal Masjid";
+                    this.draft.videos.push({
+                        id: "ext_" + Date.now(), badge: "Video Masjid", title, durationSec: 60,
+                        muted: true, externalUrl: parsed.href, objectUrl: "", dataUrl: ""
+                    });
+                    this.renderVideoAdmin();
+                    showToast("URL video eksternal ditambahkan. Pastikan URL mengarah langsung ke file video dan dapat diakses TV.", "success");
+                });
+
                 document.getElementById("input-video-upload")?.addEventListener("change", async (e) => {
                     const file = e.target.files?.[0];
                     if (!file || !this.draft) return;
+                    if (file.size > MAX_LOCAL_VIDEO_BYTES) {
+                        showToast(`Video ${(file.size / (1024 * 1024)).toFixed(1)} MB melebihi batas upload 500 MB. Gunakan URL video eksternal.`, "error");
+                        e.target.value = "";
+                        return;
+                    }
                     const id = "vid_" + Date.now();
                     const objectUrl = URL.createObjectURL(file);
                     const durationSec = (await detectVideoNaturalDuration(objectUrl)) || 20;
-                    await VideoMediaDB.saveBlob(id, file);
+                    const stored = await VideoMediaDB.saveBlob(id, file);
+                    if (!stored) {
+                        URL.revokeObjectURL(objectUrl);
+                        showToast("Penyimpanan browser tidak mencukupi atau IndexedDB gagal. Coba video lebih kecil atau gunakan URL eksternal.", "error");
+                        e.target.value = "";
+                        return;
+                    }
                     const dataUrl = file.size <= 25 * 1024 * 1024 ? await readFileAsOriginalDataUrl(file) : "";
                     this.draft.videos.push({
                         id,
@@ -3846,7 +4374,7 @@
                         active: true,
                         badge: "LIVE MAKKAH",
                         title: "",
-                        url: "https://al-ekhbaria-prod-dub.shahid.net/out/v1/9885cab0a3ec4008b53bae57a27ca76b/index.m3u8",
+                        url: "https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8",
                         durationSec: 30
                     });
                     this.renderStreamAdmin();
@@ -3867,7 +4395,8 @@
                         for (const vid of exportObj.videos) {
                             if (!vid.dataUrl && vid.id) {
                                 const blob = await VideoMediaDB.getBlob(vid.id);
-                                if (blob) vid.dataUrl = await readFileAsOriginalDataUrl(blob);
+                                if (blob && blob.size <= MAX_OFFLINE_EMBED_BYTES) vid.dataUrl = await readFileAsOriginalDataUrl(blob);
+                                else if (blob) vid.offlineOmitted = true;
                             }
                             delete vid.objectUrl;
                         }
@@ -3918,7 +4447,29 @@
             }
         };
 
-        window.addEventListener("DOMContentLoaded", () => App.init());
+        // V2 runtime guard: inform the operator without interrupting the TV display.
+        (() => {
+            const notice = () => document.getElementById("v2-network-notice");
+            const refreshNetworkNotice = () => {
+                const el = notice();
+                if (!el) return;
+                el.classList.toggle("visible", !navigator.onLine);
+                if (navigator.onLine) el.textContent = "Koneksi internet kembali tersedia.";
+                else el.textContent = "Koneksi internet terputus. Informasi tersimpan tetap ditampilkan.";
+            };
+            window.addEventListener("online", refreshNetworkNotice);
+            window.addEventListener("offline", refreshNetworkNotice);
+            window.addEventListener("error", (event) => {
+                console.error("V2 runtime error:", event.message, event.filename, event.lineno);
+            });
+            window.addEventListener("unhandledrejection", (event) => {
+                console.error("V2 unhandled promise rejection:", event.reason);
+            });
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", refreshNetworkNotice, { once:true });
+            else refreshNetworkNotice();
+        })();
+
+        window.addEventListener("DOMContentLoaded", async () => { await App.init(); window.CloudSyncService?.applyPendingConfig(); });
     </script>
 </body>
 </html>
